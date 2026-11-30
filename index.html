@@ -18,7 +18,8 @@
 --bg:light-dark(#ffffff,#0e1410);--ink:light-dark(#15201a,#e7efe9);--mute:light-dark(#566659,#9fb2a5);
 --line:light-dark(#d5dfd8,#2a3a2f);--chip:light-dark(#eef3ef,#18231b);
 --field:light-dark(#1d4a2a,#173a21);--onfield:#f2f7f1;
---accent:light-dark(#b4381f,#f08a6c);--onaccent:light-dark(#ffffff,#1d0c06);--ok:light-dark(#1d6b35,#79d496)}
+--accent:light-dark(#b4381f,#f08a6c);--onaccent:light-dark(#ffffff,#1d0c06);--ok:light-dark(#1d6b35,#79d496);
+--serie:light-dark(#1d6b35,#79d496);--grid:light-dark(#e4ebe6,#223027)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
@@ -35,8 +36,10 @@ button{font:inherit;cursor:pointer;color:inherit}
 .total b{font-size:clamp(54px,17vw,76px);line-height:1;font-variant-numeric:tabular-nums}
 .total span{font-size:19px}
 .split{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px}
-.split b{font-variant-numeric:tabular-nums}.split+.split{margin-top:2px;opacity:.85}
-.top.compact{padding-bottom:12px}.top.compact .total b{font-size:34px}.top.compact .split{display:none}
+.split b{font-variant-numeric:tabular-nums}
+.grp{display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:12px;align-items:baseline;border-top:1px solid rgba(255,255,255,.25);padding:8px 0 6px}
+.grp .k{font-size:13px;opacity:.8}
+.top.compact{padding-bottom:12px}.top.compact .total b{font-size:34px}.top.compact .grp{display:none}
 .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 12px}
 .act{font-weight:700;font-size:22px;text-align:left;border:0;border-radius:16px;padding:16px;min-height:116px;display:flex;flex-direction:column;justify-content:space-between}
 .act small{font-weight:400;font-size:14px;opacity:.92}
@@ -82,6 +85,27 @@ details.mais input{margin-top:8px}
 #toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,24px);opacity:0;visibility:hidden;pointer-events:none;background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:14px;font-weight:700;transition:transform .25s,opacity .25s,visibility .25s;width:max-content;max-width:min(92vw,520px);z-index:9;text-align:center}
 #toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}#toast.bad{background:var(--accent);color:var(--onaccent)}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
+.yrs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.box{border-top:1px solid var(--line);padding:16px 0 6px;margin-top:18px}
+.box h3{font-size:18px;margin:0}
+.hero{font-size:clamp(36px,11vw,46px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;margin-top:4px}
+.hero span,.sub{font-size:15px;font-weight:400;color:var(--mute)}
+.fig{position:relative;height:220px;margin-top:8px;touch-action:pan-y}.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tip{position:absolute;top:0;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:14px;font-weight:700;padding:4px 9px;border-radius:8px;white-space:nowrap;pointer-events:none}
+.stat{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.stat:last-child{border-bottom:0}.stat>span{flex:1;min-width:0}.stat>b{flex:none;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.stat small{display:block;color:var(--mute);font-size:14px;font-weight:400}
+.cols{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;height:180px;margin-top:12px}
+.col{display:flex;flex-direction:column;gap:4px;height:100%;background:none;border:0;padding:0;border-radius:6px}
+.col .tr{flex:1;display:flex;align-items:flex-end;padding:0 1px}
+.col i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--accent)}
+.col span{font-size:13px;color:var(--mute);text-align:center}.col .lg{display:none}
+.col[aria-pressed=true] i{background:var(--ink)}.col[aria-pressed=true] span{color:var(--ink);font-weight:700}
+@media(min-width:521px){.col .lg{display:inline}.col .sm{display:none}}
+.brk{margin-top:14px}.brk>b{font-size:18px}
+.brow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:10px 0;font-size:15px}
+.brow b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.brow .bar{grid-column:1/-1;height:8px;background:var(--grid);border-radius:4px}.brow .bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -89,8 +113,8 @@ details.mais input{margin-top:8px}
 <header class="top" id="top"><div class="wrap">
   <div class="bar"><h1>Caderneta da fazenda</h1><button class="pill" id="pill" type="button"><i></i><span>…</span></button></div>
   <div class="total"><b id="tot">0</b><span>animais hoje</span></div>
-  <div class="split" id="porDono"></div>
-  <div class="split" id="porLocal"></div>
+  <div class="grp"><span class="k">Donos</span><div class="split" id="porDono"></div></div>
+  <div class="grp"><span class="k">Locais</span><div class="split" id="porLocal"></div></div>
 </div></header>
 
 <main class="wrap">
@@ -99,7 +123,7 @@ details.mais input{margin-top:8px}
       <button type="button" class="act an" data-go="animais">Animais<small>nasceu, morreu, vendeu, mudou de pasto…</small></button>
       <button type="button" class="act di" data-go="dinheiro">Dinheiro<small>gasto ou entrada</small></button>
     </div>
-    <button type="button" class="sec" data-go="contagem">Contei o gado</button>
+    <div class="row2"><button type="button" class="sec" data-go="contagem">Contei o gado</button><button type="button" class="sec" data-go="resumo">Resumo</button></div>
     <div id="avisos"></div>
     <h2>Últimos registros</h2>
     <p class="nota" id="demoNota" hidden>Modo de teste: os dados ficam só neste celular. Os primeiros registros são exemplos.</p>
@@ -128,6 +152,14 @@ details.mais input{margin-top:8px}
     <p class="nota">Coloque quantos contou de cada tipo. Isso não muda o total: serve para conferir se está batendo.</p>
     <div id="b-contagem"></div>
     <div class="save"><button type="button" data-salvar>Salvar contagem</button></div>
+  </section>
+
+  <section id="v-resumo" class="form" hidden>
+    <button type="button" class="back" data-go="home">← Voltar</button>
+    <h2>Resumo</h2>
+    <div class="yrs" id="r-anos"></div>
+    <div id="r-corpo"></div>
+    <p class="nota" style="margin:18px 0 40px">Os números contam só o que foi anotado no app.</p>
   </section>
 
   <section id="v-ajustes" class="form cfg" hidden>
@@ -245,7 +277,73 @@ function render(){
   gs.sort((a,b)=>String(b.r.criado_em).localeCompare(String(a.r.criado_em)));
   $('#ultimos').innerHTML=gs.slice(0,25).map(g=>{const[a,b]=frase(g);
     return `<li><div class="t"><b>${esc(a)}</b><span>${esc(b)}</span>${g.pend?'<div class="pend">esperando internet</div>':''}</div>${g.tipo==='saldo'?'':`<button type="button" class="del" data-del="${esc(g.ids.join(','))}">Apagar</button>`}</li>`}).join('')||'<li><div class="t"><span>Nenhum registro ainda.</span></div></li>';
+  if(!$('#v-resumo').hidden)renderResumo();
 }
+
+/* ---------- resumo ---------- */
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const MESL=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const pad2=n=>String(n).padStart(2,'0');
+const fimDoMes=(y,m)=>y+'-'+pad2(m+1)+'-'+pad2(new Date(y,m+1,0).getDate());
+const R={ano:null,mes:null,serie:[],ro:null};
+function calcResumo(ano){const regs=efetivos().filter(vivo),hj=hoje(),anoHj=+hj.slice(0,4);
+  const ult=ano===anoHj?+hj.slice(5,7)-1:ano<anoHj?11:-1;
+  const datas=regs.filter(r=>r.tipo==='animais'&&r.data).map(r=>String(r.data).slice(0,10)).sort(),prim=datas[0];
+  const serie=[];for(let m=0;m<12;m++){const fim=fimDoMes(ano,m);
+    if(m>ult||!prim||fim<prim){serie.push({m,v:null});continue}let t=0;for(const v of estoque(regs,fim).values())t+=v;serie.push({m,v:t})}
+  const doAno=r=>String(r.data).slice(0,4)===String(ano),mesDe=r=>+String(r.data).slice(5,7)-1;
+  const gastos=regs.filter(r=>r.tipo==='dinheiro'&&r.evento==='gasto'&&doAno(r));
+  const porMes=Array(12).fill(0);for(const g of gastos)porMes[mesDe(g)]+=+g.valor||0;
+  const emp=g=>/empr[eé]stimo/i.test(g.categoria_dinheiro||''),comAnimais=serie.filter(p=>p.v!==null);
+  const gOp=gastos.filter(g=>!emp(g)&&serie[mesDe(g)]&&serie[mesDe(g)].v!==null).reduce((s,g)=>s+(+g.valor||0),0);
+  const media=comAnimais.length?comAnimais.reduce((s,p)=>s+p.v,0)/comAnimais.length:0;
+  const soma=(ev,f)=>{const rs=regs.filter(r=>r.tipo==='animais'&&doAno(r)&&ev.includes(r.evento)&&(!f||f(r)));
+    return{v:rs.reduce((s,r)=>s+(+r.valor||0),0),q:rs.reduce((s,r)=>s+(+r.quantidade||0),0)}};
+  return{serie,porMes,gastos,total:porMes.reduce((a,b)=>a+b,0),temEmp:gastos.some(emp),gOp,media,meses:comAnimais.length,
+    custo:comAnimais.length&&media>0?gOp/media/comAnimais.length:null,
+    vendas:soma(['vendeu','abateu'],r=>r.evento==='vendeu'||+r.valor>0),compras:soma(['comprou']),ult}}
+function renderResumo(){const regs=efetivos().filter(vivo),anoHj=+hoje().slice(0,4);
+  const anos=[...new Set(regs.map(r=>+String(r.data).slice(0,4)).filter(Boolean).concat(anoHj))].sort();
+  if(!anos.includes(R.ano))R.ano=anos.includes(anoHj)?anoHj:anos[anos.length-1];
+  const d=calcResumo(R.ano);R.serie=d.serie;
+  if(R.mes===null||R.mes>Math.max(d.ult,0))R.mes=d.ult>=0?d.ult:d.porMes.findLastIndex(v=>v>0);
+  $('#r-anos').innerHTML=anos.length>1?anos.map(a=>`<button type="button" class="chip" data-ano="${a}" aria-pressed="${a===R.ano}">${a}</button>`).join(''):'';
+  const com=d.serie.filter(p=>p.v!==null),ini=com[0],fim=com[com.length-1],dv=fim&&ini?fim.v-ini.v:0;
+  const cab=n=>n+(n===1?' cabeça':' cabeças'),m=R.mes;
+  const det=m>=0?d.gastos.filter(g=>+String(g.data).slice(5,7)-1===m):[],porCat={};for(const g of det)porCat[g.categoria_dinheiro||'Outro']=(porCat[g.categoria_dinheiro||'Outro']||0)+(+g.valor||0);
+  const cats=Object.entries(porCat).sort((a,b)=>b[1]-a[1]),maxC=cats.length?cats[0][1]:1,maxM=Math.max(...d.porMes,1);
+  $('#r-corpo').innerHTML=`
+  <div class="box"><h3>Rebanho no fim de cada mês</h3>
+    ${fim?`<div class="hero">${fim.v} <span>animais</span></div><div class="sub">${ini.m<fim.m?(dv>0?'+':'')+dv+' desde '+MESL[ini.m].toLowerCase():'Ainda sem meses anteriores neste ano'}</div>`:'<p class="sub">Sem animais registrados neste ano.</p>'}
+    <div class="fig" id="f-reb"><svg id="g-reb" role="img" aria-label="Rebanho no fim de cada mês: ${esc(com.map(p=>MES[p.m]+' '+p.v).join(', '))}"></svg><div class="tip" id="t-reb" hidden></div></div></div>
+  <div class="box"><h3>Dinheiro em ${R.ano}</h3>
+    <div class="stat"><span>Vendas de animais<small>${cab(d.vendas.q)}</small></span><b>${brl.format(d.vendas.v)}</b></div>
+    <div class="stat"><span>Compras de animais<small>${cab(d.compras.q)}</small></span><b>${brl.format(d.compras.v)}</b></div>
+    <div class="stat"><span>Gastos${d.temEmp?'<small>inclui parcelas do empréstimo</small>':''}</span><b>${brl.format(d.total)}</b></div>
+    <div class="stat"><span>Custo por cabeça<small>${d.custo===null?'falta registrar animais':`${brl.format(d.gOp)} de gastos${d.temEmp?' (sem empréstimo)':''} ÷ ${Math.round(d.media)} cabeças em média ÷ ${d.meses} ${d.meses===1?'mês':'meses'}`}</small></span><b>${d.custo===null?'–':brl.format(d.custo)+'<small>por mês</small>'}</b></div></div>
+  <div class="box"><h3>Gastos por mês</h3><p class="sub" style="margin:2px 0 0">Toque num mês para ver o detalhe.</p>
+    <div class="cols">${d.porMes.map((v,i)=>`<button type="button" class="col" data-mes="${i}" aria-pressed="${i===m}" aria-label="${MESL[i]}: ${brl.format(v)}"><span class="tr"><i style="height:${(v/maxM*100).toFixed(1)}%"></i></span><span><span class="sm">${MES[i][0].toUpperCase()}</span><span class="lg">${MES[i]}</span></span></button>`).join('')}</div>
+    <div class="brk">${m>=0?`<b>${MESL[m]}: ${brl.format(d.porMes[m])}</b>${cats.map(([k,v])=>`<div class="brow"><span>${esc(k)}</span><b>${brl.format(v)}</b><div class="bar"><i style="width:${(v/maxC*100).toFixed(1)}%"></i></div></div>`).join('')||'<p class="sub">Nenhum gasto anotado neste mês.</p>'}`:''}</div></div>`;
+  const f=$('#f-reb');if(R.ro)R.ro.disconnect();R.ro=new ResizeObserver(desenhaRebanho);R.ro.observe(f)}
+function desenhaRebanho(){const s=$('#g-reb');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const pts=R.serie.filter(p=>p.v!==null);if(!pts.length){s.innerHTML='';return}
+  let lo=Math.min(...pts.map(p=>p.v)),hi=Math.max(...pts.map(p=>p.v));const folga=Math.max(3,Math.ceil((hi-lo)*.2));
+  lo=Math.max(0,Math.floor((lo-folga)/5)*5);const passo=Math.max(5,Math.ceil((hi+folga-lo)/2/5)*5);hi=lo+2*passo;
+  const L=36,Rt=16,T=30,B=26,x=m=>L+(W-L-Rt)*m/11,y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo)),largo=W>520;
+  const ticks=[lo,lo+passo,hi];let h=ticks.map(t=>`<line x1="${L}" x2="${W-Rt}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${L-8}" y="${y(t)+4}" text-anchor="end" font-size="13" fill="var(--mute)">${t}</text>`).join('');
+  h+=MES.map((n,i)=>`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="13" fill="var(--mute)">${largo?n:n[0].toUpperCase()}</text>`).join('');
+  let seg='',d='';for(const p of R.serie){if(p.v===null){if(d)seg+=d;d='';continue}d+=(d?'L':'M')+x(p.m).toFixed(1)+' '+y(p.v).toFixed(1)}seg+=d;
+  h+=`<path d="${seg}" fill="none" stroke="var(--serie)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if(pts.length===1)h+=`<circle cx="${x(pts[0].m)}" cy="${y(pts[0].v)}" r="4" fill="var(--serie)"/>`;
+  const u=pts[pts.length-1];h+=`<circle cx="${x(u.m)}" cy="${y(u.v)}" r="5" fill="var(--serie)" stroke="var(--bg)" stroke-width="2"/><text x="${x(u.m)}" y="${y(u.v)-12}" text-anchor="${u.m>9?'end':'middle'}" font-size="14" font-weight="700" fill="var(--ink)">${u.v}</text>`;
+  s.innerHTML=h+'<g id="hov"></g>';
+  const mover=e=>{const r=s.getBoundingClientRect(),px=e.clientX-r.left;let best=null;
+    for(const p of pts)if(!best||Math.abs(x(p.m)-px)<Math.abs(x(best.m)-px))best=p;
+    $('#hov').innerHTML=`<line x1="${x(best.m)}" x2="${x(best.m)}" y1="${T-6}" y2="${H-B}" stroke="var(--mute)" stroke-dasharray="3 3"/><circle cx="${x(best.m)}" cy="${y(best.v)}" r="5" fill="var(--serie)" stroke="var(--bg)" stroke-width="2"/>`;
+    const t=$('#t-reb');t.hidden=false;t.textContent=MESL[best.m]+': '+best.v+' animais';t.style.left=Math.min(Math.max(x(best.m),70),W-70)+'px'};
+  s.onpointermove=mover;s.onpointerdown=mover;s.onpointerleave=e=>{if(e.pointerType==='mouse'){$('#hov').innerHTML='';$('#t-reb').hidden=true}}}
+$('#v-resumo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ano){R.ano=+b.dataset.ano;R.mes=null;renderResumo()}else if(b.dataset.mes){R.mes=+b.dataset.mes;renderResumo()}});
 
 /* ---------- formulários ---------- */
 const chipsHTML=(f,ops,val,add)=>ops.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return `<button type="button" class="chip" data-f="${f}" data-v="${esc(v)}" aria-pressed="${v===val}">${esc(t)}</button>`}).join('')
@@ -332,10 +430,11 @@ $('#ultimos').addEventListener('click',e=>{const b=e.target.closest('[data-del]'
   enfileirar(b.dataset.del.split(',').map(id=>({acao:'apagar',id})));toast('Apagado')});
 
 /* ---------- navegação ---------- */
-const VIEWS=['home','animais','dinheiro','contagem','ajustes'];
+const VIEWS=['home','animais','dinheiro','contagem','resumo','ajustes'];
 function mostrar(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
   for(const x of VIEWS)$('#v-'+x).hidden=x!==v;$('#top').classList.toggle('compact',v!=='home');
-  if(v==='home')pilha=false;if(FORMS[v])FORMS[v].render();
+  for(const x in FORMS)if(x!==v)$('#b-'+x).innerHTML='';
+  if(v==='home')pilha=false;if(FORMS[v])FORMS[v].render();if(v==='resumo'){R.mes=null;renderResumo()}
   if(v==='ajustes'){$('#cf-api').value=S.api;$('#cf-token').value=S.token;$('#cf-demo').hidden=!!S.api;
     $('#cf-status').textContent=S.api?(S.erro?'Problema: '+(S.erro==='rede'?'sem internet agora':S.erro):'Conectado à planilha.'):'Sem planilha: modo de teste.'}
   window.scrollTo(0,0)}
@@ -350,13 +449,22 @@ $('#cf-salvar').addEventListener('click',()=>{const a=$('#cf-api').value.trim(),
 $('#cf-demo').addEventListener('click',()=>{semear();gravar();render();toast('Dados de teste recomeçados')});
 
 /* ---------- dados de exemplo (só no modo de teste) ---------- */
-function semear(){S.regs=[];S.pend=[];S.listas=null;const d0='2026-11-01',c0='2026-11-01T10:00:00.000Z';
-  const base=[['Mamãe','Tócos','Vaca',26],['Mamãe','Tócos','Boi/Garrote',12],['Mamãe','Tócos','Novilha/Vitela',10],['Mamãe','Tócos','Bezerro',6],['Mamãe','Tócos','Bezerra',5],
-    ['Mamãe','Zé Ricardo','Boi/Garrote',5],['Cris','Tócos','Boi/Garrote',1],['Igor','Tócos','Novilha/Vitela',5]];
-  for(const[dono,local,categoria,q]of base)S.regs.push(reg({tipo:'animais',evento:'saldo_inicial',quantidade:q,categoria,dono,local,data:d0,criado_em:c0}));
-  S.regs.push(reg({tipo:'animais',evento:'nasceu',quantidade:1,categoria:'Bezerra',dono:'Mamãe',local:'Tócos',data:'2026-11-12',numero_vaca:'41',criado_em:'2026-11-12T09:00:00.000Z'}));
-  S.regs.push(reg({tipo:'dinheiro',evento:'gasto',valor:480,categoria_dinheiro:'Remédio/vacina',data:'2026-11-18',obs:'vacina aftosa',criado_em:'2026-11-18T15:00:00.000Z'}));
-  S.regs.push(reg({tipo:'animais',evento:'vendeu',quantidade:2,categoria:'Vaca',dono:'Mamãe',local:'Tócos',valor:7400,arrobas:26,data:'2026-11-24',obs:'Diogo',criado_em:'2026-11-24T11:00:00.000Z'}))}
+function semear(){S.regs=[];S.pend=[];S.listas=null;
+  const A=(data,evento,quantidade,categoria,o={})=>S.regs.push(reg({tipo:'animais',evento,quantidade,categoria,dono:'Mamãe',local:'Tócos',data,criado_em:data+'T12:00:00.000Z',...o}));
+  const G=(data,valor,categoria_dinheiro,obs='')=>S.regs.push(reg({tipo:'dinheiro',evento:'gasto',valor,categoria_dinheiro,obs,data,criado_em:data+'T12:00:00.000Z'}));
+  const d0='2026-01-01';
+  for(const[dono,local,cat,q]of[['Mamãe','Tócos','Vaca',26],['Mamãe','Tócos','Boi/Garrote',12],['Mamãe','Tócos','Novilha/Vitela',8],['Mamãe','Tócos','Bezerro',6],['Mamãe','Tócos','Bezerra',5],
+    ['Mamãe','Zé Ricardo','Boi/Garrote',5],['Cris','Tócos','Boi/Garrote',1],['Igor','Tócos','Novilha/Vitela',5]])A(d0,'saldo_inicial',q,cat,{dono,local});
+  A('2026-01-14','nasceu',1,'Bezerra',{numero_vaca:'22'});A('2026-01-29','nasceu',1,'Bezerro');G('2026-02-10',620,'Sal/ração');
+  A('2026-02-20','morreu',1,'Bezerro',{obs:'papeira'});G('2026-03-05',1500,'Pasto','Zé Ricardo, 3 meses');
+  A('2026-03-18','vendeu',3,'Boi/Garrote',{valor:11400,arrobas:45,obs:'Diogo'});G('2026-04-08',480,'Remédio/vacina','aftosa e manqueira');
+  G('2026-04-22',900,'Mão de obra');G('2026-05-12',640,'Sal/ração');G('2026-06-03',1500,'Pasto','Zé Ricardo');A('2026-06-15','morreu',1,'Vaca');
+  G('2026-07-02',350,'Remédio/vacina','raiva');A('2026-07-18','abateu',3,'Boi/Garrote',{valor:8100,arrobas:29});
+  A('2026-08-15','comprou',10,'Novilha/Vitela',{valor:20800,arrobas:72,obs:'marca A7'});G('2026-08-20',600,'Frete');
+  G('2026-09-04',1500,'Pasto','Zé Ricardo');G('2026-09-10',700,'Sal/ração');A('2026-10-02','nasceu',1,'Bezerra');A('2026-10-21','nasceu',1,'Bezerro');
+  G('2026-10-25',2300,'Empréstimo (parcela)','Sicoob');G('2026-11-05',450,'Manutenção','cerca do fundo');
+  A('2026-11-12','nasceu',1,'Bezerra',{numero_vaca:'41'});G('2026-11-18',480,'Remédio/vacina','vacina aftosa');
+  A('2026-11-24','vendeu',2,'Vaca',{valor:7400,arrobas:26,obs:'Diogo'})}
 
 /* ---------- início ---------- */
 ler();
