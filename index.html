@@ -278,6 +278,7 @@ function render(){
   $('#ultimos').innerHTML=gs.slice(0,25).map(g=>{const[a,b]=frase(g);
     return `<li><div class="t"><b>${esc(a)}</b><span>${esc(b)}</span>${g.pend?'<div class="pend">esperando internet</div>':''}</div>${g.tipo==='saldo'?'':`<button type="button" class="del" data-del="${esc(g.ids.join(','))}">Apagar</button>`}</li>`}).join('')||'<li><div class="t"><span>Nenhum registro ainda.</span></div></li>';
   if(!$('#v-resumo').hidden)renderResumo();
+  if(!$('#v-ajustes').hidden)statusCfg();
 }
 
 /* ---------- resumo ---------- */
@@ -436,7 +437,7 @@ function mostrar(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.
   for(const x in FORMS)if(x!==v)$('#b-'+x).innerHTML='';
   if(v==='home')pilha=false;if(FORMS[v])FORMS[v].render();if(v==='resumo'){R.mes=null;renderResumo()}
   if(v==='ajustes'){$('#cf-api').value=S.api;$('#cf-token').value=S.token;$('#cf-demo').hidden=!!S.api;
-    $('#cf-status').textContent=S.api?(S.erro?'Problema: '+(S.erro==='rede'?'sem internet agora':S.erro):'Conectado à planilha.'):'Sem planilha: modo de teste.'}
+    statusCfg()}
   window.scrollTo(0,0)}
 function voltar(){if(pilha){pilha=false;history.back()}else location.hash=''}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const v=b.dataset.go;
@@ -444,11 +445,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!
 addEventListener('hashchange',mostrar);
 $('#pill').addEventListener('click',()=>{if(!S.api)location.hash='ajustes';else sync()});
 $('#cf-salvar').addEventListener('click',()=>{const a=$('#cf-api').value.trim(),t=$('#cf-token').value.trim();
-  if(a&&!/^https:\/\//.test(a))return erro('Endereço inválido');
-  if(a!==S.api){S.regs=[];S.pend=[];S.listas=null}S.api=a;S.token=t;S.erro='';if(!a)semear();gravar();render();mostrar();sync()});
+  if(a&&!/^https:\/\/script\.google\.com\/.*\/s\/[^/]+\/exec\b/.test(a))return erro('Use o endereço do App da Web: começa com https://script.google.com/macros/s/ e termina em /exec',6000);
+  if(a!==S.api){if(!S.api)S.pend=[];S.regs=[];S.listas=null}S.api=a;S.token=t;S.erro='';if(!a)semear();gravar();render();mostrar();sync()});
 $('#cf-demo').addEventListener('click',()=>{semear();gravar();render();toast('Dados de teste recomeçados')});
 
 /* ---------- dados de exemplo (só no modo de teste) ---------- */
+function statusCfg(){const n=S.pend.length,g=n?` ${n} ${n===1?'registro guardado':'registros guardados'} neste celular, esperando para enviar.`:'';
+  $('#cf-status').textContent=!S.api?'Sem planilha: modo de teste.':S.erro==='rede'?'Não consegui falar com a planilha. Se o celular está com internet, confira o endereço: precisa ser o do App da Web (começa com https://script.google.com/macros/s/ e termina em /exec), e o script precisa estar publicado para "Qualquer pessoa".'+g:S.erro?'Problema: '+S.erro+'.'+g:'Conectado à planilha.'+g}
 function semear(){S.regs=[];S.pend=[];S.listas=null;
   const A=(data,evento,quantidade,categoria,o={})=>S.regs.push(reg({tipo:'animais',evento,quantidade,categoria,dono:'Mamãe',local:'Tócos',data,criado_em:data+'T12:00:00.000Z',...o}));
   const G=(data,valor,categoria_dinheiro,obs='')=>S.regs.push(reg({tipo:'dinheiro',evento:'gasto',valor,categoria_dinheiro,obs,data,criado_em:data+'T12:00:00.000Z'}));
@@ -468,7 +471,7 @@ function semear(){S.regs=[];S.pend=[];S.listas=null;
 
 /* ---------- início ---------- */
 ler();
-try{const q=new URLSearchParams(location.search);if(q.get('api')){const a=q.get('api');if(a!==S.api){S.regs=[];S.pend=[];S.listas=null}S.api=a;S.token=q.get('token')||'';gravar();history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
+try{const q=new URLSearchParams(location.search);if(q.get('api')){const a=q.get('api');if(a!==S.api){if(!S.api)S.pend=[];S.regs=[];S.listas=null}S.api=a;S.token=q.get('token')||'';gravar();history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
 if(!S.api&&!S.regs.length){semear();gravar()}
 render();mostrar();sync();
 addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
