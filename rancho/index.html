@@ -91,6 +91,8 @@ input{font:inherit;font-size:18px;min-height:54px;padding:10px 14px;border-radiu
 .money input{padding-left:48px;font-size:24px;font-weight:700}
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.row2 .money input{font-size:20px;padding-left:44px}
 .info{background:var(--chip);border-radius:12px;padding:12px 14px;margin:14px 0 0;font-size:15px}
+.mais{width:100%;min-height:54px;margin-top:14px;border-radius:12px;border:2px dashed var(--line);background:none;color:var(--mute);font-size:17px;font-weight:700}
+.dif{border:2px solid var(--line);border-radius:14px;padding:10px 14px 16px;margin-top:16px}.difh{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:18px}.dif .q{margin-top:10px}
 .info .atrc{color:var(--out)}
 .file{position:relative;display:flex;align-items:center;justify-content:center;min-height:56px;border:2px dashed var(--line);border-radius:12px;color:var(--mute);cursor:pointer;font-weight:700}
 .file input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
@@ -375,31 +377,44 @@ const FORMS={
    if(!mt)return erro('Quem é a mãe?');if(!f.sexo)return erro('Macho ou fêmea?');const d=f.data||hoje();
    return R(reg({tipo:'animal',origem:'nasceu',sexo:f.sexo,nome:f.nome.trim(),mae:mt,mae_id:mae?mae.id:'',pai:pai?nomeDe(pai):(f.outro.pai?f.pai.trim():''),pai_id:pai?pai.id:'',pelagem:f.pelagem,nascimento:d,data:d,obs:f.obs.trim()}))},
   ok(){return 'Salvo! '+animaisNo().length+' animais no rancho'}},
- vendi:{novo(id){this.st={animal_id:id&&M&&M.animais.get(id)?id:'',comprador:'',data:hoje(),modo:'',valor:'',entrada:'',parcelas:10,valor_parcela:'',primeiro:'',primeiroManual:false,foto:null,obs:''};this.adding=null},
+ vendi:{novo(id){this.st={animal_id:id&&M&&M.animais.get(id)?id:'',comprador:'',data:hoje(),modo:'',valor:'',entrada:'',parcelas:10,valor_parcela:'',primeiro:'',primeiroManual:false,dif:[],foto:null,obs:''};this.adding=null},
   render(){const f=this.st,no=animaisNo().sort((a,b)=>(idadeM(a)??9999)-(idadeM(b)??9999)),comps=[...new Set(M.vendas.map(v=>v.comprador).filter(Boolean))].slice(-8);
    let h=`<div class="q"><span class="lbl">Qual animal?</span><div class="chips">${no.map(a=>`<button type="button" class="chip" data-f="animal_id" data-v="${esc(a.id)}" aria-pressed="${a.id===f.animal_id}">${esc(nomeDe(a))}</button>`).join('')||'<p class="nota">Nenhum animal no rancho.</p>'}</div></div>`
     +`<div class="q"><label class="lbl" for="i-comprador">Para quem?</label><input id="i-comprador" data-k="comprador" value="${esc(f.comprador)}" placeholder="Nome do comprador" autocomplete="off">${comps.length?`<div class="chips" style="margin-top:8px">${comps.map(c=>`<button type="button" class="chip" data-comprador="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}</div>`
     +campo('data',f.data,'Quando vendeu?','type="date"')
     +`<div class="q"><span class="lbl">Como vai pagar?</span><div class="chips ev">${chipsHTML('modo',[['vista','À vista'],['parcelado','Parcelado']],f.modo)}</div></div>`;
    if(f.modo==='vista')h+=dinheiroCampo('valor',f.valor,'Valor');
-   if(f.modo==='parcelado')h+=dinheiroCampo('entrada',f.entrada,'Entrada (se teve)')+stepper('parcelas',f.parcelas,'Quantas parcelas?')
-     +dinheiroCampo('valor_parcela',f.valor_parcela,'Valor de cada parcela')+campo('primeiro',f.primeiro,'Vencimento da 1ª parcela','type="date"');
+   if(f.modo==='parcelado')h+=dinheiroCampo('entrada',f.entrada,'Entrada (se teve)')+stepper('parcelas',f.parcelas,f.dif.length?'Quantas parcelas iguais?':'Quantas parcelas?')
+     +dinheiroCampo('valor_parcela',f.valor_parcela,'Valor de cada parcela')+campo('primeiro',f.primeiro,'Vencimento da 1ª parcela','type="date"')
+     +f.dif.map((k,i)=>`<div class="dif"><div class="difh"><b>Parcela diferente${f.dif.length>1?' '+(i+1):''}</b><button type="button" class="del" data-tirar-dif="${k}">Tirar</button></div>${dinheiroCampo('dv'+k,f['dv'+k]||'','Valor dessa parcela')}${campo('dd'+k,f['dd'+k]||'','Quando vence?','type="date"')}</div>`).join('')
+     +`<button type="button" class="mais" data-mais-dif>${f.dif.length?'+ Outra parcela diferente':'+ Parcela com valor diferente'}</button>`;
    if(f.modo)h+=`<div class="info" id="v-total">${this.totalTxt()}</div>`+fotoCampo(this,f.modo==='vista'?'Comprovante do Pix (se tiver)':'Comprovante da entrada (se tiver)');
    $('#b-vendi').innerHTML=h+campo('obs',f.obs,'Observação')},
   totalTxt(){const f=this.st;if(f.modo==='vista'){const v=parseValor(f.valor);return v?'Total: <b>'+reais(cents(v))+'</b>':'Coloque o valor.'}
    const n=parseInt(f.parcelas,10)||0,vp=parseValor(f.valor_parcela)||0,e=parseValor(f.entrada)||0;if(!n||!vp)return'Coloque o número de parcelas e o valor de cada uma.';
-   return `Total: <b>${reais(cents(e)+n*cents(vp))}</b> = ${e?'entrada de '+reais(cents(e))+' + ':''}${n}× ${reais(cents(vp))}${f.primeiro?`<br>Parcelas de ${dataBR(f.primeiro)} a ${dataBR(addMeses(f.primeiro,n-1))}`:''}`},
+   const P=this.plano(),dt=P.map(p=>p.d).filter(Boolean),faltaData=f.dif.some(k=>!f['dd'+k]);
+   return `Total: <b>${reais(cents(e)+soma(P.map(p=>p.c)))}</b> = ${e?'entrada de '+reais(cents(e))+' + ':''}${resumoParcelas(P)}${f.primeiro?`<br>${f.dif.length?P.length+' parcelas, de':'Parcelas de'} ${dataBR(dt[0])} a ${dataBR(dt[dt.length-1])}${faltaData?'<br>Falta dizer quando vence a parcela diferente.':''}`:''}`},
+  /* todas as parcelas em ordem de data: as iguais e as diferentes */
+  plano(){const f=this.st,n=parseInt(f.parcelas,10)||0,vp=parseValor(f.valor_parcela)||0,P=n&&vp?Array.from({length:n},(_,k)=>({d:f.primeiro?addMeses(f.primeiro,k):'',c:cents(vp)})):[];
+   for(const k of f.dif){const v=parseValor(f['dv'+k]);if(v>0)P.push({d:f['dd'+k]||'',c:cents(v)})}
+   return P.sort((a,b)=>(a.d||'9').localeCompare(b.d||'9'))},
+  maisDif(){const f=this.st,k=String((f.seq||0)+1);f.seq=+k;f.dif.push(k);return 'i-dv'+k},
+  tirarDif(k){const f=this.st;f.dif=f.dif.filter(x=>x!==k);delete f['dv'+k];delete f['dd'+k]},
   mudou(k){if(k==='modo'&&!this.st.primeiroManual)this.st.primeiro=addMeses(this.st.data||hoje(),1)},
   vivo(k){if(k==='primeiro')this.st.primeiroManual=true;
    if(k==='data'&&!this.st.primeiroManual){this.st.primeiro=addMeses(this.st.data||hoje(),1);const i=$('#i-primeiro');if(i)i.value=this.st.primeiro}
    const t=$('#v-total');if(t)t.innerHTML=this.totalTxt()},
   salvar(){const f=this.st,a=M.animais.get(f.animal_id);if(!a)return erro('Escolha o animal');const comp=f.comprador.trim().replace(/\s+/g,' ');
-   if(!comp)return erro('Para quem vendeu?');if(!f.modo)return erro('À vista ou parcelado?');let total,ent=0,n=0,vp=0;
+   if(!comp)return erro('Para quem vendeu?');if(!f.modo)return erro('À vista ou parcelado?');let total,ent=0,n=0,vp=0,P=[];
    if(f.modo==='vista'){const v=parseValor(f.valor);if(!v)return erro('Coloque o valor');total=v;ent=v}
    else{n=parseInt(f.parcelas,10);vp=parseValor(f.valor_parcela);const e=parseValor(f.entrada);
     if(!(n>=1))return erro('Quantas parcelas?');if(!vp)return erro('Coloque o valor de cada parcela');if(Number.isNaN(e))return erro('Entrada inválida');
-    if(!f.primeiro)return erro('Coloque a data da 1ª parcela');ent=e||0;total=(cents(ent)+n*cents(vp))/100}
-   const d=f.data||hoje(),venda=reg({tipo:'venda',animal_id:a.id,nome:nomeDe(a),comprador:comp,data:d,valor:total,entrada:ent||'',parcelas:n||'',valor_parcela:vp||'',primeiro_vencimento:n?f.primeiro:'',obs:f.obs.trim()});
+    if(!f.primeiro)return erro('Coloque a data da 1ª parcela');
+    for(const k of f.dif){if(!(parseValor(f['dv'+k])>0))return erro('Coloque o valor da parcela diferente');if(!f['dd'+k])return erro('Quando vence a parcela diferente?')}
+    P=this.plano();ent=e||0;total=(cents(ent)+soma(P.map(p=>p.c)))/100}
+   /* com parcela diferente, a venda guarda o calendário completo na coluna cronograma (ver cronoDe) */
+   const dif=f.modo==='parcelado'&&f.dif.length>0,d=f.data||hoje(),venda=reg({tipo:'venda',animal_id:a.id,nome:nomeDe(a),comprador:comp,data:d,valor:total,entrada:ent||'',parcelas:P.length||'',valor_parcela:dif?'':vp||'',
+    primeiro_vencimento:P.length?P[0].d:'',cronograma:dif?P.map(p=>p.d+'='+p.c/100).join(';'):'',obs:f.obs.trim()});
    const out=[venda];if(ent>0)out.push(reg({tipo:'recebimento',venda_id:venda.id,comprador:comp,nome:nomeDe(a),data:d,valor:ent,obs:f.modo==='vista'?'À vista':'Entrada',comprovante_dados:f.foto||''}));
    return R(...out)},
   ok(){return 'Venda salva'}},
@@ -464,6 +479,8 @@ for(const nome in FORMS){const sec=$('#v-'+nome),F=FORMS[nome];F.nome=nome;F.rot
     if(b.dataset.f&&b.dataset.v!==undefined){const k=b.dataset.f;F.st[k]=b.dataset.toggle&&F.st[k]===b.dataset.v?'':b.dataset.v;
       if(k.endsWith('_id')&&F.st.outro){const c=k.slice(0,-3);F.st.outro[c]=false;F.st[c]=''}F.mudou&&F.mudou(k);F.render();return}
     if(b.hasAttribute('data-novo-ok'))return novaOpcao(F);
+    if('maisDif' in b.dataset){const i=F.maisDif();F.render();const e=$('#'+i);if(e)e.focus();return}
+    if(b.dataset.tirarDif){F.tirarDif(b.dataset.tirarDif);F.render();return}
     if(b.dataset.step){const c=b.dataset.campo;F.st[c]=Math.max(1,(parseInt(F.st[c],10)||0)+ +b.dataset.step);F.render();return}
     if(b.hasAttribute('data-tirar-foto')){F.st.foto=null;F.render();return}
     if(b.dataset.comprador!==undefined){F.st.comprador=b.dataset.comprador;F.render();return}
