@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4a2b1c">
+<title>Rancho · Caderneta</title>
+<meta name="application-name" content="Rancho">
+<meta name="apple-mobile-web-app-title" content="Rancho">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-iphone.png">
+<script>
+/* Android usa o manifest para instalar como app. No iPhone ele fica de fora: o ícone precisa guardar o link completo (ver noLink). */
+var IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(!IOS&&/^http/.test(location.protocol))document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifest.webmanifest">');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ferramenta de trabalho, calma, letra grande, para quem não gosta de celular
+   IDEA: a caderneta do rancho: uma ficha por cavalo e o caderno de quem ainda deve
+   PICTURE: o próprio formulário, com o plantel e o "a receber" grandes no topo
+   COLOUR and TYPE: couro de sela, branco, azul para dinheiro que entra, terra para o que sai; Atkinson Hyperlegible
+   LAYOUT: uma coluna, botões grandes, salvar sempre à vista */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#12100e);--ink:light-dark(#1d1712,#efe9e4);--mute:light-dark(#66594f,#ad9f94);
+--line:light-dark(#e0d8d2,#33291f);--chip:light-dark(#f4efeb,#211b16);--grid:light-dark(#ece5df,#2a221b);
+--field:light-dark(#4a2b1c,#3d2519);--onfield:#f7f1ec;
+--in:light-dark(#2f6db5,#5b93d6);--onin:light-dark(#ffffff,#0b1626);
+--out:light-dark(#b4381f,#e0714f);--onout:light-dark(#ffffff,#1d0c06)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--out);outline-offset:2px}
+.top{background:var(--field);color:var(--onfield);padding:12px 0 14px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}.bar h1{font-size:17px;margin:0}
+.pill{font-size:14px;border:1px solid rgba(255,255,255,.4);background:none;color:var(--onfield);border-radius:99px;padding:6px 12px;min-height:44px;white-space:nowrap}
+.pill i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#86e09f;margin-right:7px}
+.pill.wait i{background:#ffb35c}.pill.demo i{background:#d9cfc7}.pill.err i{background:#ff7a66}
+.total{display:flex;align-items:baseline;gap:10px;margin:8px 0 8px}
+.total b{font-size:clamp(54px,17vw,76px);line-height:1;font-variant-numeric:tabular-nums}.total span{font-size:19px}
+.grp{display:grid;grid-template-columns:4.8em minmax(0,1fr);gap:12px;align-items:baseline;border-top:1px solid rgba(255,255,255,.25);padding:8px 0 6px}
+.grp .k{font-size:13px;opacity:.8}.split{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px}.split b{font-variant-numeric:tabular-nums}
+.split .bad b{color:#ffc4b2}
+.top.compact{padding-bottom:12px}.top.compact .total b{font-size:34px}.top.compact .grp{display:none}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 12px}
+.act{font-weight:700;font-size:22px;text-align:left;border:0;border-radius:16px;padding:16px;min-height:108px;display:flex;flex-direction:column;justify-content:space-between}
+.act small{font-weight:400;font-size:14px;opacity:.92}
+.act.an{background:var(--field);color:var(--onfield)}.act.in{background:var(--in);color:var(--onin)}.act.out{background:var(--out);color:var(--onout)}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sec{width:100%;font-size:16px;font-weight:700;min-height:54px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:4px}
+.aviso{display:block;width:100%;text-align:left;background:var(--chip);border:0;border-radius:12px;padding:12px 14px;margin:12px 0 0;font-size:15px;min-height:44px}
+.aviso b{color:var(--out)}
+h2{font-size:21px;margin:26px 0 6px}
+.nota{font-size:14px;color:var(--mute);margin:4px 0}
+.lista{list-style:none;padding:0;margin:0}
+.lista li{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.lista li.r{padding:0}
+.t{flex:1}.t b{display:block}.t>span{display:block;font-size:14px;color:var(--mute)}
+.pend{color:var(--out);font-size:13px;font-weight:700}
+.atr{display:block;color:var(--out);font-weight:700;font-size:14px}
+.row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;padding:12px 0;min-height:60px}
+.chev{color:var(--mute);font-size:26px;line-height:1}
+.del{font-size:14px;background:none;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;color:var(--mute);white-space:nowrap}
+.del.sure{border-color:var(--out);color:var(--out);font-weight:700}
+.vf{font-size:14px;background:none;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px;white-space:nowrap}
+details.cat{margin:18px 0}details.cat summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.gt{font-size:15px;margin:22px 0 0;color:var(--mute);font-weight:700}
+.foot{margin:28px 0 40px;text-align:center}.foot button{background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;font-size:15px}
+.back{background:none;border:0;font-size:16px;min-height:44px;padding:0;margin-top:10px;color:var(--mute)}
+.form h2{font-size:30px;line-height:1.1;margin:4px 0 2px}
+.q{margin:20px 0 0}.lbl{display:block;font-weight:700;font-size:16px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:17px;min-height:50px;padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:var(--chip)}
+.chip[aria-pressed=true]{background:var(--field);border-color:var(--field);color:var(--onfield);font-weight:700}
+.chip.add{border-style:dashed;background:none;color:var(--mute)}.chip.add[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.ev{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ev .chip{min-height:60px;font-weight:700}
+.chips>input{flex-basis:100%}
+.novo{display:flex;gap:8px;width:100%}.novo input{flex:1}
+.novo button{min-height:52px;padding:0 18px;border-radius:12px;border:0;background:var(--field);color:var(--onfield);font-weight:700}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:58px;height:58px;border-radius:14px;border:2px solid var(--line);background:var(--chip);font-size:30px;line-height:1}
+.step input{width:96px;text-align:center;font-size:28px;font-weight:700}
+input{font:inherit;font-size:18px;min-height:54px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.money{position:relative}.money span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:18px}
+.money input{padding-left:48px;font-size:24px;font-weight:700}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.row2 .money input{font-size:20px;padding-left:44px}
+.info{background:var(--chip);border-radius:12px;padding:12px 14px;margin:14px 0 0;font-size:15px}
+.info .atrc{color:var(--out)}
+.file{position:relative;display:flex;align-items:center;justify-content:center;min-height:56px;border:2px dashed var(--line);border-radius:12px;color:var(--mute);cursor:pointer;font-weight:700}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+.fotoprev{display:flex;gap:14px;align-items:center}.fotoprev img{width:76px;height:100px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.save{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 28%);padding:22px 0 calc(16px + env(safe-area-inset-bottom));margin-top:8px}
+.save button{width:100%;min-height:62px;border-radius:16px;border:0;background:var(--field);color:var(--onfield);font-size:22px;font-weight:700}
+.kv{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}.kv>span:first-child{color:var(--mute)}
+.lnk{background:none;border:0;padding:4px 0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;font:inherit;text-align:left}
+.status{font-weight:700;margin:6px 0 0}
+.btns{display:grid;gap:10px;margin:22px 0 10px}
+.btn{min-height:56px;border-radius:14px;border:0;font-size:18px;font-weight:700;background:var(--field);color:var(--onfield)}
+.btn.lite{background:var(--bg);color:var(--ink);border:2px solid var(--line)}.btn.in{background:var(--in);color:var(--onin)}
+.hero{font-size:clamp(34px,10vw,44px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;margin-top:4px}
+.hero span,.sub{font-size:15px;font-weight:400;color:var(--mute)}
+.stat{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.stat:last-child{border-bottom:0}.stat>span{flex:1;min-width:0}.stat>b{flex:none;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.stat small{display:block;color:var(--mute);font-size:14px;font-weight:400}.stat.bad>b{color:var(--out)}
+.parc{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.parc b{font-variant-numeric:tabular-nums;white-space:nowrap}.parc small{display:block;color:var(--mute);font-size:14px}
+.tag{font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--chip);white-space:nowrap}
+.tag.paga{color:var(--in)}.tag.atrasada{color:var(--out)}
+.box{border-top:1px solid var(--line);padding:16px 0 6px;margin-top:18px}.box h3{font-size:18px;margin:0}
+.yrs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.leg{display:flex;gap:18px;font-size:14px;color:var(--mute);margin-top:8px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cols{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;height:180px;margin-top:10px}
+.col{display:flex;flex-direction:column;gap:4px;height:100%;background:none;border:0;padding:2px 0 0;border-radius:6px}
+.col[aria-pressed=true]{background:var(--chip)}
+.col .tr{flex:1;display:flex;align-items:flex-end;gap:2px;padding:0 1px}
+.col i{display:block;flex:1;border-radius:4px 4px 0 0}.col i.in{background:var(--in)}.col i.out{background:var(--out)}
+.col>span{font-size:13px;color:var(--mute);text-align:center}.col .lg{display:none}.col[aria-pressed=true]>span{color:var(--ink);font-weight:700}
+@media(min-width:521px){.col .lg{display:inline}.col .sm{display:none}}
+.brow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:10px 0;font-size:15px}.brow b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.brow .bar{grid-column:1/-1;height:8px;background:var(--grid);border-radius:4px}.brow .bar i{display:block;height:100%;background:var(--out);border-radius:4px}
+.cfg label{display:block;font-weight:700;margin-top:16px}.cfg input{margin-top:6px;font-size:15px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
+.ovb{background:var(--bg);border-radius:16px;padding:12px;max-width:520px;width:100%;max-height:94vh;display:flex;flex-direction:column;gap:10px}
+.ovb img{max-width:100%;max-height:74vh;object-fit:contain;border-radius:8px;align-self:center}
+#toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,24px);opacity:0;visibility:hidden;pointer-events:none;background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:14px;font-weight:700;transition:transform .25s,opacity .25s,visibility .25s;width:max-content;max-width:min(92vw,520px);z-index:30;text-align:center}
+#toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}#toast.bad{background:var(--out);color:var(--onout)}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top" id="top"><div class="wrap">
+  <div class="bar"><h1>Caderneta do rancho</h1><button class="pill" id="pill" type="button"><i></i><span>…</span></button></div>
+  <div class="total"><b id="tot">0</b><span>animais no rancho</span></div>
+  <div class="grp"><span class="k">Plantel</span><div class="split" id="plantel"></div></div>
+  <div class="grp"><span class="k">Dinheiro</span><div class="split" id="dinheiro"></div></div>
+</div></header>
+
+<main class="wrap">
+  <section id="v-home">
+    <div class="acts">
+      <button type="button" class="act an" data-go="nasceu">Nasceu<small>potro ou potra</small></button>
+      <button type="button" class="act an" data-go="vendi">Vendi<small>à vista ou parcelado</small></button>
+      <button type="button" class="act in" data-go="recebi">Recebi<small>parcela de uma venda</small></button>
+      <button type="button" class="act out" data-go="gasto">Gasto<small>ração, ferrador, veterinário…</small></button>
+    </div>
+    <div class="row3"><button type="button" class="sec" data-go="animais">Animais</button><button type="button" class="sec" data-go="vendas">A receber</button><button type="button" class="sec" data-go="resumo">Resumo</button></div>
+    <div id="avisos"></div>
+    <h2>Últimos registros</h2>
+    <p class="nota" id="demoNota" hidden>Modo de teste: os dados ficam só neste celular. Os primeiros registros são exemplos.</p>
+    <ul class="lista" id="ultimos"></ul>
+    <div class="foot"><button type="button" data-go="ajustes">Ajustes</button></div>
+  </section>
+
+  <section id="v-nasceu" class="form" hidden><button type="button" class="back" data-go="home">← Voltar</button><h2>Nasceu</h2><div id="b-nasceu"></div><div class="save"><button type="button" data-salvar>Salvar</button></div></section>
+  <section id="v-vendi" class="form" hidden><button type="button" class="back" data-go="home">← Voltar</button><h2>Vendi</h2><div id="b-vendi"></div><div class="save"><button type="button" data-salvar>Salvar venda</button></div></section>
+  <section id="v-recebi" class="form" hidden><button type="button" class="back" data-go="home">← Voltar</button><h2>Recebi</h2><div id="b-recebi"></div><div class="save"><button type="button" data-salvar>Salvar</button></div></section>
+  <section id="v-gasto" class="form" hidden><button type="button" class="back" data-go="home">← Voltar</button><h2>Gasto</h2><div id="b-gasto"></div><div class="save"><button type="button" data-salvar>Salvar</button></div></section>
+  <section id="v-cadastro" class="form" hidden><button type="button" class="back" data-go="home">← Voltar</button><h2 id="t-cadastro">Cadastrar animal</h2><div id="b-cadastro"></div><div class="save"><button type="button" data-salvar>Salvar ficha</button></div></section>
+  <section id="v-morte" class="form" hidden><button type="button" class="back" data-go="home">← Voltar</button><h2>Registrar morte</h2><div id="b-morte"></div><div class="save"><button type="button" data-salvar>Salvar</button></div></section>
+
+  <section id="v-animais" class="form" hidden><button type="button" class="back" data-go="home">← Voltar</button><h2>Animais</h2>
+    <div class="btns"><button type="button" class="btn lite" data-go="cadastro">+ Cadastrar animal que já está no rancho</button></div>
+    <div id="l-animais"></div><div id="l-fora"></div><div style="height:40px"></div></section>
+  <section id="v-ficha" class="form" hidden><button type="button" class="back" data-go="home">← Voltar</button><div id="b-ficha"></div><div style="height:40px"></div></section>
+  <section id="v-vendas" class="form" hidden><button type="button" class="back" data-go="home">← Voltar</button><h2>A receber</h2><div id="b-vendas"></div><div style="height:40px"></div></section>
+  <section id="v-venda" class="form" hidden><button type="button" class="back" data-go="home">← Voltar</button><div id="b-venda"></div><div style="height:40px"></div></section>
+  <section id="v-resumo" class="form" hidden><button type="button" class="back" data-go="home">← Voltar</button><h2>Resumo</h2><div class="yrs" id="r-anos"></div><div id="r-corpo"></div>
+    <p class="nota" style="margin:18px 0 40px">Os números contam só o que foi anotado no app.</p></section>
+
+  <section id="v-ajustes" class="form cfg" hidden>
+    <button type="button" class="back" data-go="home">← Voltar</button>
+    <h2>Ajustes</h2>
+    <p class="nota">Para ligar na planilha, cole o endereço do script e o código. Ao conectar, os dados de teste deste celular são apagados.</p>
+    <label for="cf-api">Endereço do script</label><input id="cf-api" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+    <label for="cf-token">Código</label><input id="cf-token" type="text" autocomplete="off">
+    <div class="save"><button type="button" id="cf-salvar">Salvar e conectar</button></div>
+    <p class="nota" id="cf-status"></p>
+    <button type="button" class="sec" id="cf-demo">Recomeçar os dados de teste</button>
+  </section>
+</main>
+
+<div id="foto" class="ov" hidden><div class="ovb"><img id="foto-img" alt="Comprovante"><p class="nota" id="foto-msg"></p><button type="button" class="btn lite" id="foto-x">Fechar</button></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const PADRAO={gasto:['Ração','Feno/pasto','Ferrador','Veterinário','Remédio/vacina','Doma','Mão de obra','Registro','Frete','Manutenção','Outro'],
+  pelagem:['Alazão','Castanho','Tordilho','Baio','Preto','Pampa','Rosilho','Lobuno']};
+const COLS=['id','criado_em','data','tipo','animal_id','nome','sexo','origem','nascimento','mae','mae_id','pai','pai_id','pelagem','registro',
+  'comprador','valor','entrada','parcelas','valor_parcela','primeiro_vencimento','cronograma','venda_id','categoria','comprovante','obs','cancelado'];
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const MESL=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const brl=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+const K='caderneta_rancho_v1';
+const S={api:'',token:'',regs:[],listas:null,pend:[],erro:''};
+const CTX={id:''},pilhaNav=[{v:'home',id:''}],fotos=new Map(),RS={ano:null,mes:null};
+let voo=null,M=null;
+
+const ler=()=>{try{const o=JSON.parse(localStorage.getItem(K)||'null');if(o)Object.assign(S,o)}catch(e){}};
+const gravar=()=>{try{localStorage.setItem(K,JSON.stringify({api:S.api,token:S.token,regs:S.regs,listas:S.listas,pend:S.pend,link:S.link}))}catch(e){toast('A memória do celular encheu. Conecte à planilha em Ajustes.',true,5000)}};
+const pad2=n=>String(n).padStart(2,'0');
+/* No iPhone, o ícone da tela inicial abre numa memória separada da do Safari: o endereço e o código precisam continuar
+   no link para o ícone já abrir conectado. Nos outros celulares eles saem da barra depois de lidos. */
+const noLink=()=>{if(!IOS)return;try{history.replaceState(history.state,'',location.pathname+(S.api?'?'+new URLSearchParams({api:S.api,token:S.token}):'')+location.hash)}catch(e){}};
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())};
+const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dataBR=d=>{const s=String(d||'');if(/^\d{4}$/.test(s))return s;const p=s.slice(0,10).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0].slice(2):s};
+const cents=x=>Math.round((+x||0)*100),reais=c=>brl.format((c||0)/100),soma=a=>a.reduce((s,x)=>s+x,0);
+const fmtNum=n=>String(Math.round(n*100)/100).replace('.',',');
+function parseValor(s){s=String(s??'').replace(/[R$\s]/g,'');if(!s)return null;
+  if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+  const n=Number(s);return isFinite(n)&&n>0?n:NaN}
+function reg(o){const r={};for(const c of COLS)r[c]='';return Object.assign(r,{id:novoId(),criado_em:new Date().toISOString(),cancelado:false},o)}
+const R=(...rs)=>rs.map(r=>({acao:'registrar',registro:r}));
+const vivo=r=>!(r.cancelado===true||r.cancelado==='TRUE'||r.cancelado==='true');
+function addMeses(iso,k){const[y,m,d]=String(iso).slice(0,10).split('-').map(Number);if(!y||!m||!d)return'';
+  const t=new Date(y,m-1+k,1),dim=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();return t.getFullYear()+'-'+pad2(t.getMonth()+1)+'-'+pad2(Math.min(d,dim))}
+const fimDoMes=(y,m)=>y+'-'+pad2(m+1)+'-'+pad2(new Date(y,m+1,0).getDate());
+
+/* ---------- estado efetivo (servidor + fila) ---------- */
+function efetivos(){const ap=new Set(),ed=new Map();
+  for(const a of S.pend){if(a.acao==='apagar')ap.add(a.id);else if(a.acao==='editar')ed.set(a.id,{...(ed.get(a.id)||{}),...a.campos})}
+  return S.regs.concat(S.pend.filter(a=>a.acao==='registrar').map(a=>({...a.registro,_pend:true})))
+    .map(x=>{let y=x;if(ed.has(x.id))y={...y,...ed.get(x.id)};if(ap.has(x.id))y={...y,cancelado:true};return y})}
+function listas(){const L={},base=S.listas||{};for(const k in PADRAO)L[k]=(base[k]&&base[k].length?base[k]:PADRAO[k]).slice();
+  for(const a of S.pend)if(a.acao==='nova_opcao'&&L[a.lista]&&!L[a.lista].includes(a.valor))L[a.lista].push(a.valor);return L}
+
+/* ---------- modelo: animais, vendas, parcelas ---------- */
+function modelo(){const regs=efetivos().filter(vivo),animais=new Map(),vendas=[],recs=[],gastos=[],mortes=[];
+  for(const r of regs){if(r.tipo==='animal')animais.set(r.id,{...r,venda:null,morte:null,filhos:[]});
+    else if(r.tipo==='venda')vendas.push({...r,recs:[]});else if(r.tipo==='recebimento')recs.push({...r});
+    else if(r.tipo==='gasto')gastos.push(r);else if(r.tipo==='morte')mortes.push(r)}
+  const vm=new Map(vendas.map(v=>[v.id,v]));
+  for(const v of vendas){const a=animais.get(v.animal_id)||null;v.animal=a;if(a&&(!a.venda||String(v.data)>String(a.venda.data)))a.venda=v}
+  for(const m of mortes){const a=animais.get(m.animal_id);if(a)a.morte=m}
+  const recsOk=[];for(const r of recs){const v=vm.get(r.venda_id);if(v){v.recs.push(r);r.venda=v;recsOk.push(r)}}
+  for(const a of animais.values())for(const p of[a.mae_id,a.pai_id]){const x=p&&animais.get(p);if(x&&x!==a)x.filhos.push(a)}
+  for(const v of vendas)Object.assign(v,situacao(v));
+  return{regs,animais,vendas,recs:recsOk,gastos}}
+/* Parcelas de uma venda: [{d:'AAAA-MM-DD',c:centavos}]. Normalmente todo mês no mesmo dia, a partir de
+   primeiro_vencimento. Se a coluna "cronograma" estiver preenchida (ex.: 2026-10-01=2500;2027-12-01=7500),
+   vale o calendário dela: serve para contratos com datas ou valores diferentes. */
+function cronoDe(v){const out=[];
+  for(const p of String(v.cronograma||'').split(/[;\n]+/)){const m=/^\s*(\d{4}-\d{2}-\d{2})\s*=\s*(.+?)\s*$/.exec(p);const val=m&&parseValor(m[2]);if(val>0)out.push({d:m[1],c:cents(val)})}
+  if(out.length)return out.sort((a,b)=>a.d.localeCompare(b.d));
+  const n=+v.parcelas||0,vp=cents(v.valor_parcela);
+  return Array.from({length:n},(_,k)=>({d:v.primeiro_vencimento?addMeses(v.primeiro_vencimento,k):'',c:vp}))}
+/* "40× R$ 200,00" ou, se os valores mudam, "5× R$ 2.500,00 + 1× R$ 7.500,00" */
+function resumoParcelas(P){const g=[];for(const p of P){const u=g[g.length-1];if(u&&u.c===p.c)u.n++;else g.push({c:p.c,n:1})}
+  return g.length>3?P.length+' parcelas de valores diferentes':g.map(x=>x.n+'× '+reais(x.c)).join(' + ')}
+function situacao(v,ref=hoje()){const total=cents(v.valor),ent=cents(v.entrada),P=cronoDe(v),n=P.length;
+  const pago=soma(v.recs.map(r=>cents(r.valor))),falta=Math.max(0,total-pago);
+  let resto=Math.max(0,pago-ent),pagas=0;for(const p of P){if(p.c>0&&resto>=p.c){resto-=p.c;pagas++}else break}
+  let vencidas=0,devido=ent;for(const p of P)if(p.d&&p.d<ref){vencidas++;devido+=p.c}
+  const atrasado=falta?Math.max(0,Math.min(falta,devido-pago)):0,px=pagas<n?P[pagas]:null;
+  /* adiantado: pedaço já pago da próxima parcela; proxFalta: o que ainda falta dela */
+  return{total,pago,falta,pagas,n,ent,atrasado,nAtras:atrasado?Math.max(1,vencidas-pagas):0,prox:px?px.d:'',proxC:px?px.c:0,adiantado:px?resto:0,proxFalta:px?Math.min(falta,px.c-resto):0,quitada:falta===0,P,parcelado:n>0}}
+const noRancho=a=>!a.venda&&!a.morte;
+function idadeM(a,ref=hoje()){const n=String(a.nascimento||'');
+  if(/^\d{4}-\d{2}-\d{2}/.test(n)){const[y,m,d]=n.slice(0,10).split('-').map(Number),[Y,Mo,D]=ref.split('-').map(Number);let k=(Y-y)*12+(Mo-m);if(D<d)k--;return Math.max(0,k)}
+  if(/^\d{4}$/.test(n))return Math.max(0,(+ref.slice(0,4)-+n)*12);return null}
+function idadeTxt(a){const m=idadeM(a);if(m===null)return'idade ?';const an=Math.floor(m/12),me=m%12,A=x=>x+(x===1?' ano':' anos'),Me=x=>x+(x===1?' mês':' meses');
+  if(/^\d{4}$/.test(String(a.nascimento)))return'≈ '+A(an);if(an===0)return Me(me);if(an<3&&me)return A(an)+' e '+Me(me);return A(an)}
+function classe(a){const m=idadeM(a),jovem=m!==null&&m<36;return a.sexo==='Fêmea'?(jovem?'Potra':'Égua'):(jovem?'Potro':'Cavalo')}
+function nomeDe(a,n=0){if(!a)return'animal';if(a.nome)return a.nome;const mae=a.mae_id&&M&&M.animais.get(a.mae_id),nm=mae&&n<3?nomeDe(mae,n+1):a.mae;
+  return(a.sexo==='Fêmea'?'Potra':'Potro')+(nm?' da '+nm:'')}
+const ORD={'Égua':0,'Cavalo':1,'Potra':2,'Potro':3};
+const porClasse=(a,b)=>ORD[classe(a)]-ORD[classe(b)]||nomeDe(a).localeCompare(nomeDe(b),'pt');
+const animaisNo=()=>[...M.animais.values()].filter(noRancho).sort(porClasse);
+const nomeVenda=v=>v.animal?nomeDe(v.animal):(v.nome||'animal');
+const maeNome=a=>{const x=a.mae_id&&M.animais.get(a.mae_id);return x?nomeDe(x):a.mae},paiNome=a=>{const x=a.pai_id&&M.animais.get(a.pai_id);return x?nomeDe(x):a.pai};
+
+/* ---------- sincronização ---------- */
+function aplicarLocal(acoes){if(!S.listas)S.listas=listas();
+  for(const a of acoes){if(a.acao==='registrar')S.regs.push(a.registro);
+    else if(a.acao==='apagar'){const r=S.regs.find(x=>x.id===a.id);if(r)r.cancelado=true}
+    else if(a.acao==='editar'){const r=S.regs.find(x=>x.id===a.id);if(r)Object.assign(r,a.campos)}
+    else if(a.acao==='nova_opcao'){const l=S.listas[a.lista]=S.listas[a.lista]||[];if(!l.includes(a.valor))l.push(a.valor)}}}
+function enfileirar(acoes){
+  if(!S.api)aplicarLocal(acoes);
+  else for(const a of acoes){
+    if(a.acao==='apagar'){const i=S.pend.findIndex(p=>p.acao==='registrar'&&p.registro.id===a.id);
+      if(i>=0&&!(voo&&voo.includes(S.pend[i]))){S.pend.splice(i,1);continue}}
+    S.pend.push(a)}
+  gravar();render();enviar()}
+const urlApi=extra=>S.api+(S.api.includes('?')?'&':'?')+'token='+encodeURIComponent(S.token)+(extra||'');
+async function enviar(){if(!S.api||voo||!S.pend.length)return;voo=S.pend.slice();render();
+  try{const r=await fetch(S.api,{method:'POST',body:JSON.stringify({token:S.token,acoes:voo})});const j=await r.json();
+    if(!j.ok)throw new Error(j.erro||'erro no servidor');
+    S.pend=S.pend.filter(a=>!voo.includes(a));S.regs=j.registros||[];S.listas=j.listas||S.listas;S.erro=''}
+  catch(e){S.erro=e instanceof TypeError?'rede':String(e.message||e)}
+  finally{voo=null;gravar();render();if(S.pend.length&&!S.erro)enviar()}}
+async function baixar(){if(!S.api||voo)return;
+  try{const r=await fetch(urlApi());const j=await r.json();if(!j.ok)throw new Error(j.erro||'erro no servidor');
+    S.regs=j.registros||[];S.listas=j.listas||S.listas;S.erro=''}
+  catch(e){S.erro=e instanceof TypeError?'rede':String(e.message||e)}
+  gravar();render()}
+const sync=()=>S.pend.length?enviar():baixar();
+
+/* ---------- comprovantes ---------- */
+function lerImagem(file){return new Promise((ok,falha)=>{const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{try{const k=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.72))}
+    catch(e){falha(e)}finally{URL.revokeObjectURL(url)}};
+  img.onerror=()=>{URL.revokeObjectURL(url);falha(new Error('imagem'))};img.src=url})}
+async function verFoto(id){const r=efetivos().find(x=>x.id===id);if(!r)return;const img=$('#foto-img'),msg=$('#foto-msg');
+  $('#foto').hidden=false;img.hidden=true;img.removeAttribute('src');msg.textContent='Carregando…';
+  let src=r.comprovante_dados||fotos.get(r.comprovante);
+  if(!src&&r.comprovante&&S.api){try{const res=await fetch(urlApi('&foto='+encodeURIComponent(r.comprovante)));const j=await res.json();
+      if(!j.ok)throw new Error(j.erro||'erro');src='data:'+j.mime+';base64,'+j.dados;fotos.set(r.comprovante,src)}
+    catch(e){msg.textContent=e instanceof TypeError?'Sem internet para abrir o comprovante agora.':'Não deu para abrir: '+(e.message||e);return}}
+  if(!src){msg.textContent='Comprovante não encontrado.';return}
+  img.src=src;img.hidden=false;msg.textContent=''}
+$('#foto-x').addEventListener('click',()=>{$('#foto').hidden=true});
+$('#foto').addEventListener('click',e=>{if(e.target.id==='foto')$('#foto').hidden=true});
+const temFoto=r=>!!(r.comprovante||r.comprovante_dados);
+
+/* ---------- tela inicial ---------- */
+function frase(r){const a=r.animal_id?M.animais.get(r.animal_id):null,nm=a?nomeDe(a):(r.nome||'');
+  if(r.tipo==='animal'){const w=M.animais.get(r.id)||r;
+    if(r.origem==='nasceu')return['Nasceu: '+nomeDe(w),[dataBR(r.data),maeNome(w)?'mãe '+maeNome(w):'',paiNome(w)?'pai '+paiNome(w):''].filter(Boolean).join(' · ')];
+    if(r.origem==='comprou')return['Comprou: '+nomeDe(w)+(+r.valor?' · '+reais(cents(r.valor)):''),[dataBR(r.data),classe(w),idadeTxt(w)].join(' · ')];
+    return['Cadastro: '+nomeDe(w),[classe(w),idadeTxt(w),w.pelagem].filter(Boolean).join(' · ')]}
+  if(r.tipo==='venda'){const P=cronoDe(r);return['Vendeu '+nm+' · '+reais(cents(r.valor)),[dataBR(r.data),r.comprador,P.length?(+r.entrada?'entrada + ':'')+resumoParcelas(P):'à vista'].join(' · ')]}
+  if(r.tipo==='recebimento'){const v=M.vendas.find(x=>x.id===r.venda_id);return['Recebeu '+reais(cents(r.valor)),[dataBR(r.data),v?v.comprador:r.comprador,v?nomeVenda(v):r.nome,r.obs,temFoto(r)?'com comprovante':''].filter(Boolean).join(' · ')]}
+  if(r.tipo==='gasto')return['Gasto '+reais(cents(r.valor)),[dataBR(r.data),r.categoria,r.obs].filter(Boolean).join(' · ')];
+  if(r.tipo==='morte')return['Morreu: '+nm,[dataBR(r.data),r.obs].filter(Boolean).join(' · ')];
+  return[r.tipo,dataBR(r.data)]}
+const vista=()=>{const v=location.hash.slice(1);return VIEWS.includes(v)?v:'home'};
+function render(){M=modelo();const no=animaisNo();$('#tot').textContent=no.length;
+  const cl={'Éguas':0,'Cavalos':0,'Potros':0};for(const a of no){const c=classe(a);cl[c==='Égua'?'Éguas':c==='Cavalo'?'Cavalos':'Potros']++}
+  $('#plantel').innerHTML=Object.entries(cl).map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join('');
+  const ab=M.vendas.filter(v=>!v.quitada),aRec=soma(ab.map(v=>v.falta)),atr=soma(ab.map(v=>v.atrasado));
+  $('#dinheiro').innerHTML=`<span>A receber <b>${reais(aRec)}</b></span>${atr?`<span class="bad">Atrasado <b>${reais(atr)}</b></span>`:''}`;
+  const p=$('#pill'),n=S.pend.length;let cls='',txt='Tudo salvo';
+  if(!S.api){cls='demo';txt='Modo de teste'}else if(voo){cls='wait';txt='Enviando…'}
+  else if(n&&S.erro==='rede'){cls='wait';txt=n+' esperando internet'}else if(S.erro&&S.erro!=='rede'){cls='err';txt='Erro: '+S.erro}else if(n){cls='wait';txt=n+' para enviar'}
+  p.className='pill '+cls;p.querySelector('span').textContent=txt;$('#demoNota').hidden=!!S.api;
+  $('#avisos').innerHTML=ab.filter(v=>v.atrasado).sort((a,b)=>b.atrasado-a.atrasado).map(v=>`<button type="button" class="aviso" data-go="venda" data-id="${esc(v.id)}"><b>${esc(v.comprador)}</b>: ${v.nAtras} ${v.nAtras===1?'parcela atrasada':'parcelas atrasadas'} (${reais(v.atrasado)}) · ${esc(nomeVenda(v))}</button>`).join('');
+  const vis=M.regs.slice().sort((a,b)=>String(b.criado_em).localeCompare(String(a.criado_em))).slice(0,25);
+  $('#ultimos').innerHTML=vis.map(r=>{const[a,b]=frase(r);return `<li><div class="t"><b>${esc(a)}</b><span>${esc(b)}</span>${r._pend?'<span class="pend">esperando internet</span>':''}</div>${temFoto(r)?`<button type="button" class="vf" data-ver-foto="${esc(r.id)}">Ver</button>`:''}<button type="button" class="del" data-del="${esc(r.id)}">Apagar</button></li>`}).join('')||'<li><div class="t"><span>Nenhum registro ainda.</span></div></li>';
+  const v=vista();if(VIEWR[v])VIEWR[v]();if(v==='ajustes')statusCfg()}
+
+/* ---------- peças dos formulários ---------- */
+const chipsHTML=(f,ops,val,add,tog)=>ops.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return `<button type="button" class="chip" data-f="${f}" data-v="${esc(v)}"${tog?' data-toggle="1"':''} aria-pressed="${v===val}">${esc(t)}</button>`}).join('')
+  +(add?`<button type="button" class="chip add" data-f="${f}" data-add="${add}">+ novo</button>`:'');
+function grupo(F,f,ops,val,add,rot,tog){const ad=F.adding&&F.adding.campo===f;
+  return `<div class="q"><span class="lbl">${rot}</span><div class="chips">${chipsHTML(f,ops,val,ad?'':add,tog)}${ad?`<div class="novo"><input id="novo-in" placeholder="Escreva o nome" aria-label="Novo nome"><button type="button" data-novo-ok>OK</button></div>`:''}</div></div>`}
+function grupoAnimal(F,c,lista,rot,outro){const f=F.st,sel=f[c+'_id'],ab=!!(f.outro&&f.outro[c]);
+  return `<div class="q"><span class="lbl">${rot}</span><div class="chips">${lista.map(a=>`<button type="button" class="chip" data-f="${c}_id" data-v="${esc(a.id)}" data-toggle="1" aria-pressed="${a.id===sel}">${esc(nomeDe(a))}</button>`).join('')}<button type="button" class="chip add" data-outro="${c}" aria-pressed="${ab}">${outro}…</button>${ab?`<input data-k="${c}" value="${esc(f[c])}" placeholder="Escreva o nome" aria-label="${esc(rot)}">`:''}</div></div>`}
+const campo=(k,v,rot,extra='')=>`<div class="q"><label class="lbl" for="i-${k}">${rot}</label><input id="i-${k}" data-k="${k}" value="${esc(v)}" ${extra}></div>`;
+const dinheiroCampo=(k,v,rot)=>`<div class="q"><label class="lbl" for="i-${k}">${rot}</label><div class="money"><span>R$</span><input id="i-${k}" data-k="${k}" inputmode="decimal" value="${esc(v)}" placeholder="0,00"></div></div>`;
+const fotoCampo=(F,rot)=>`<div class="q"><span class="lbl">${rot}</span>${F.st.foto?`<div class="fotoprev"><img src="${esc(F.st.foto)}" alt="Comprovante anexado"><button type="button" class="del" data-tirar-foto>Tirar foto</button></div>`:`<label class="file">Anexar foto ou print<input type="file" accept="image/*" data-foto aria-label="${esc(rot)}"></label>`}</div>`;
+const stepper=(k,v,rot)=>`<div class="q"><span class="lbl">${rot}</span><div class="step"><button type="button" data-step="-1" data-campo="${k}" aria-label="Menos um">−</button><input data-k="${k}" inputmode="numeric" value="${esc(v)}" aria-label="${esc(rot)}"><button type="button" data-step="1" data-campo="${k}" aria-label="Mais um">+</button></div></div>`;
+
+const FORMS={
+ nasceu:{novo(){this.st={mae_id:'',mae:'',pai_id:'',pai:'',sexo:'',nome:'',pelagem:'',data:hoje(),obs:'',outro:{}};this.adding=null},
+  render(){const f=this.st,L=listas(),no=animaisNo();
+   $('#b-nasceu').innerHTML=grupoAnimal(this,'mae',no.filter(a=>classe(a)==='Égua'),'Quem é a mãe?','Outra')
+    +`<div class="q"><span class="lbl">Macho ou fêmea?</span><div class="chips ev">${chipsHTML('sexo',[['Macho','Macho (potro)'],['Fêmea','Fêmea (potra)']],f.sexo)}</div></div>`
+    +grupoAnimal(this,'pai',no.filter(a=>a.sexo==='Macho'&&classe(a)==='Cavalo'),'Quem é o pai? (se souber)','Outro')
+    +campo('nome',f.nome,'Nome','placeholder="Pode deixar para depois"')+grupo(this,'pelagem',L.pelagem,f.pelagem,'pelagem','Pelagem (se quiser)',true)
+    +campo('data',f.data,'Quando nasceu?','type="date"')+campo('obs',f.obs,'Observação')},
+  salvar(){const f=this.st,mae=f.mae_id&&M.animais.get(f.mae_id),pai=f.pai_id&&M.animais.get(f.pai_id),mt=mae?nomeDe(mae):(f.outro.mae?f.mae.trim():'');
+   if(!mt)return erro('Quem é a mãe?');if(!f.sexo)return erro('Macho ou fêmea?');const d=f.data||hoje();
+   return R(reg({tipo:'animal',origem:'nasceu',sexo:f.sexo,nome:f.nome.trim(),mae:mt,mae_id:mae?mae.id:'',pai:pai?nomeDe(pai):(f.outro.pai?f.pai.trim():''),pai_id:pai?pai.id:'',pelagem:f.pelagem,nascimento:d,data:d,obs:f.obs.trim()}))},
+  ok(){return 'Salvo! '+animaisNo().length+' animais no rancho'}},
+ vendi:{novo(id){this.st={animal_id:id&&M&&M.animais.get(id)?id:'',comprador:'',data:hoje(),modo:'',valor:'',entrada:'',parcelas:10,valor_parcela:'',primeiro:'',primeiroManual:false,foto:null,obs:''};this.adding=null},
+  render(){const f=this.st,no=animaisNo().sort((a,b)=>(idadeM(a)??9999)-(idadeM(b)??9999)),comps=[...new Set(M.vendas.map(v=>v.comprador).filter(Boolean))].slice(-8);
+   let h=`<div class="q"><span class="lbl">Qual animal?</span><div class="chips">${no.map(a=>`<button type="button" class="chip" data-f="animal_id" data-v="${esc(a.id)}" aria-pressed="${a.id===f.animal_id}">${esc(nomeDe(a))}</button>`).join('')||'<p class="nota">Nenhum animal no rancho.</p>'}</div></div>`
+    +`<div class="q"><label class="lbl" for="i-comprador">Para quem?</label><input id="i-comprador" data-k="comprador" value="${esc(f.comprador)}" placeholder="Nome do comprador" autocomplete="off">${comps.length?`<div class="chips" style="margin-top:8px">${comps.map(c=>`<button type="button" class="chip" data-comprador="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}</div>`
+    +campo('data',f.data,'Quando vendeu?','type="date"')
+    +`<div class="q"><span class="lbl">Como vai pagar?</span><div class="chips ev">${chipsHTML('modo',[['vista','À vista'],['parcelado','Parcelado']],f.modo)}</div></div>`;
+   if(f.modo==='vista')h+=dinheiroCampo('valor',f.valor,'Valor');
+   if(f.modo==='parcelado')h+=dinheiroCampo('entrada',f.entrada,'Entrada (se teve)')+stepper('parcelas',f.parcelas,'Quantas parcelas?')
+     +dinheiroCampo('valor_parcela',f.valor_parcela,'Valor de cada parcela')+campo('primeiro',f.primeiro,'Vencimento da 1ª parcela','type="date"');
+   if(f.modo)h+=`<div class="info" id="v-total">${this.totalTxt()}</div>`+fotoCampo(this,f.modo==='vista'?'Comprovante do Pix (se tiver)':'Comprovante da entrada (se tiver)');
+   $('#b-vendi').innerHTML=h+campo('obs',f.obs,'Observação')},
+  totalTxt(){const f=this.st;if(f.modo==='vista'){const v=parseValor(f.valor);return v?'Total: <b>'+reais(cents(v))+'</b>':'Coloque o valor.'}
+   const n=parseInt(f.parcelas,10)||0,vp=parseValor(f.valor_parcela)||0,e=parseValor(f.entrada)||0;if(!n||!vp)return'Coloque o número de parcelas e o valor de cada uma.';
+   return `Total: <b>${reais(cents(e)+n*cents(vp))}</b> = ${e?'entrada de '+reais(cents(e))+' + ':''}${n}× ${reais(cents(vp))}${f.primeiro?`<br>Parcelas de ${dataBR(f.primeiro)} a ${dataBR(addMeses(f.primeiro,n-1))}`:''}`},
+  mudou(k){if(k==='modo'&&!this.st.primeiroManual)this.st.primeiro=addMeses(this.st.data||hoje(),1)},
+  vivo(k){if(k==='primeiro')this.st.primeiroManual=true;
+   if(k==='data'&&!this.st.primeiroManual){this.st.primeiro=addMeses(this.st.data||hoje(),1);const i=$('#i-primeiro');if(i)i.value=this.st.primeiro}
+   const t=$('#v-total');if(t)t.innerHTML=this.totalTxt()},
+  salvar(){const f=this.st,a=M.animais.get(f.animal_id);if(!a)return erro('Escolha o animal');const comp=f.comprador.trim().replace(/\s+/g,' ');
+   if(!comp)return erro('Para quem vendeu?');if(!f.modo)return erro('À vista ou parcelado?');let total,ent=0,n=0,vp=0;
+   if(f.modo==='vista'){const v=parseValor(f.valor);if(!v)return erro('Coloque o valor');total=v;ent=v}
+   else{n=parseInt(f.parcelas,10);vp=parseValor(f.valor_parcela);const e=parseValor(f.entrada);
+    if(!(n>=1))return erro('Quantas parcelas?');if(!vp)return erro('Coloque o valor de cada parcela');if(Number.isNaN(e))return erro('Entrada inválida');
+    if(!f.primeiro)return erro('Coloque a data da 1ª parcela');ent=e||0;total=(cents(ent)+n*cents(vp))/100}
+   const d=f.data||hoje(),venda=reg({tipo:'venda',animal_id:a.id,nome:nomeDe(a),comprador:comp,data:d,valor:total,entrada:ent||'',parcelas:n||'',valor_parcela:vp||'',primeiro_vencimento:n?f.primeiro:'',obs:f.obs.trim()});
+   const out=[venda];if(ent>0)out.push(reg({tipo:'recebimento',venda_id:venda.id,comprador:comp,nome:nomeDe(a),data:d,valor:ent,obs:f.modo==='vista'?'À vista':'Entrada',comprovante_dados:f.foto||''}));
+   return R(...out)},
+  ok(){return 'Venda salva'}},
+ recebi:{novo(id){this.st={venda_id:'',valor:'',data:hoje(),foto:null,obs:''};this.adding=null;if(id)this.escolher(id)},
+  escolher(id){const v=M&&M.vendas.find(x=>x.id===id);if(!v)return;this.st.venda_id=id;const s=v.proxFalta||v.falta;this.st.valor=s?fmtNum(s/100):''},
+  mudou(k){if(k==='venda_id'){if(this.st.venda_id)this.escolher(this.st.venda_id);else this.st.valor=''}},
+  render(){const f=this.st,ab=M.vendas.filter(v=>!v.quitada||v.id===f.venda_id).sort((a,b)=>b.atrasado-a.atrasado),v=M.vendas.find(x=>x.id===f.venda_id);
+   let h=`<div class="q"><span class="lbl">De qual venda?</span><div class="chips">${ab.map(x=>`<button type="button" class="chip" data-f="venda_id" data-v="${esc(x.id)}" aria-pressed="${x.id===f.venda_id}">${esc(x.comprador)} · ${esc(nomeVenda(x))}</button>`).join('')||'<p class="nota">Nenhuma venda com parcela em aberto.</p>'}</div></div>`;
+   if(v)h+=`<div class="info">${v.parcelado?`Pagas: <b>${v.pagas} de ${v.n}</b> · falta <b>${reais(v.falta)}</b>${v.prox?`<br>Próxima: ${v.pagas+1}ª, vence ${dataBR(v.prox)}${v.prox<hoje()?' <b class="atrc">(atrasada)</b>':''}${v.adiantado?`<br>Dessa parcela já pagou ${reais(v.adiantado)}, falta <b>${reais(v.proxFalta)}</b>`:''}`:''}`:`Falta <b>${reais(v.falta)}</b>`}</div>`
+     +dinheiroCampo('valor',f.valor,'Quanto recebeu?')+campo('data',f.data,'Quando?','type="date"')+fotoCampo(this,'Comprovante do Pix (se tiver)')+campo('obs',f.obs,'Observação');
+   $('#b-recebi').innerHTML=h},
+  salvar(){const f=this.st,v=M.vendas.find(x=>x.id===f.venda_id);if(!v)return erro('Escolha a venda');const val=parseValor(f.valor);if(!val)return erro('Coloque o valor');
+   if(cents(val)>v.falta&&!this.confirmado){this.confirmado=true;$('#v-recebi [data-salvar]').textContent='Salvar mesmo assim';return erro(`Nessa venda falta só ${reais(v.falta)}. Confira ou toque de novo para salvar.`,4500)}
+   return R(reg({tipo:'recebimento',venda_id:v.id,comprador:v.comprador,nome:nomeVenda(v),valor:val,data:f.data||hoje(),comprovante_dados:f.foto||'',obs:f.obs.trim()}))},
+  ok(){return 'Recebimento salvo'}},
+ gasto:{novo(){this.st={valor:'',categoria:'',data:hoje(),obs:''};this.adding=null},
+  render(){const f=this.st;$('#b-gasto').innerHTML=dinheiroCampo('valor',f.valor,'Quanto?')+grupo(this,'categoria',listas().gasto,f.categoria,'gasto','Com o quê?')
+   +campo('data',f.data,'Quando?','type="date"')+campo('obs',f.obs,'Observação','placeholder="Ex.: ferrageamento de 4 cavalos"')},
+  salvar(){const f=this.st,v=parseValor(f.valor);if(!v)return erro('Coloque o valor');if(!f.categoria)return erro('Escolha com o quê');
+   return R(reg({tipo:'gasto',valor:v,categoria:f.categoria,data:f.data||hoje(),obs:f.obs.trim()}))},
+  ok(){return 'Gasto salvo'}},
+ cadastro:{novo(id){const a=id&&M&&M.animais.get(id);this.edit=a?id:'';this.adding=null;const n=a?String(a.nascimento||''):'';
+   this.st=a?{nome:a.nome||'',sexo:a.sexo||'',origem:a.origem||'ja_tinha',nasc_modo:/^\d{4}-/.test(n)?'data':/^\d{4}$/.test(n)?'ano':'nao',nasc_data:/^\d{4}-/.test(n)?n.slice(0,10):'',nasc_ano:/^\d{4}$/.test(n)?n:'',
+     valor:+a.valor?fmtNum(+a.valor):'',data:String(a.data||hoje()).slice(0,10),mae_id:a.mae_id||'',mae:a.mae_id?'':(a.mae||''),pai_id:a.pai_id||'',pai:a.pai_id?'':(a.pai||''),pelagem:a.pelagem||'',registro:a.registro||'',obs:a.obs||'',outro:{mae:!a.mae_id&&!!a.mae,pai:!a.pai_id&&!!a.pai}}
+    :{nome:'',sexo:'',origem:'ja_tinha',nasc_modo:'data',nasc_data:'',nasc_ano:'',valor:'',data:hoje(),mae_id:'',mae:'',pai_id:'',pai:'',pelagem:'',registro:'',obs:'',outro:{}}},
+  render(){const f=this.st,L=listas(),a=this.edit&&M.animais.get(this.edit),nasceu=a&&a.origem==='nasceu',no=animaisNo().filter(x=>x.id!==this.edit);
+   $('#t-cadastro').textContent=this.edit?'Editar ficha':'Cadastrar animal';
+   let h=campo('nome',f.nome,'Nome','placeholder="Nome do animal"')+`<div class="q"><span class="lbl">Macho ou fêmea?</span><div class="chips ev">${chipsHTML('sexo',['Macho','Fêmea'],f.sexo)}</div></div>`
+    +`<div class="q"><span class="lbl">Nascimento</span><div class="chips">${chipsHTML('nasc_modo',[['data','Sei a data'],['ano','Só o ano'],['nao','Não sei']],f.nasc_modo)}</div>`
+    +(f.nasc_modo==='data'?`<input data-k="nasc_data" type="date" value="${esc(f.nasc_data)}" aria-label="Data de nascimento" style="margin-top:8px">`:f.nasc_modo==='ano'?`<input data-k="nasc_ano" inputmode="numeric" maxlength="4" value="${esc(f.nasc_ano)}" placeholder="Ex.: 2015" aria-label="Ano de nascimento" style="margin-top:8px">`:'')+'</div>';
+   if(!nasceu){h+=`<div class="q"><span class="lbl">De onde veio?</span><div class="chips">${chipsHTML('origem',[['ja_tinha','Já era dele'],['comprou','Comprou']],f.origem)}</div></div>`;
+    if(f.origem==='comprou')h+=`<div class="row2">${dinheiroCampo('valor',f.valor,'Quanto pagou')}${campo('data',f.data,'Quando','type="date"')}</div>`}
+   h+=grupoAnimal(this,'mae',no.filter(x=>classe(x)==='Égua'),'Mãe (se souber)','Outra')+grupoAnimal(this,'pai',no.filter(x=>classe(x)==='Cavalo'),'Pai (se souber)','Outro')
+    +grupo(this,'pelagem',L.pelagem,f.pelagem,'pelagem','Pelagem (se quiser)',true)+campo('registro',f.registro,'Número de registro (se tiver)')+campo('obs',f.obs,'Observação');
+   $('#b-cadastro').innerHTML=h},
+  salvar(){const f=this.st,nome=f.nome.trim();if(!nome)return erro('Coloque o nome');if(!f.sexo)return erro('Macho ou fêmea?');let nasc='';
+   if(f.nasc_modo==='data'){nasc=f.nasc_data;if(!nasc)return erro('Coloque a data, ou escolha "Só o ano" ou "Não sei"')}
+   else if(f.nasc_modo==='ano'){nasc=String(f.nasc_ano).trim();if(!/^(19|20)\d\d$/.test(nasc))return erro('Ano inválido')}
+   const a=this.edit&&M.animais.get(this.edit),nasceu=a&&a.origem==='nasceu',mae=f.mae_id&&M.animais.get(f.mae_id),pai=f.pai_id&&M.animais.get(f.pai_id);
+   const campos={nome,sexo:f.sexo,nascimento:nasc,mae:mae?nomeDe(mae):(f.outro.mae?f.mae.trim():''),mae_id:mae?mae.id:'',pai:pai?nomeDe(pai):(f.outro.pai?f.pai.trim():''),pai_id:pai?pai.id:'',pelagem:f.pelagem,registro:f.registro.trim(),obs:f.obs.trim()};
+   if(!nasceu){let valor='';if(f.origem==='comprou'){const v=parseValor(f.valor);if(Number.isNaN(v))return erro('Valor inválido');valor=v??''}
+    campos.origem=f.origem;campos.valor=valor;campos.data=f.origem==='comprou'?(f.data||hoje()):(a?String(a.data).slice(0,10):hoje())}
+   if(this.edit)return[{acao:'editar',id:this.edit,campos}];return R(reg({tipo:'animal',...campos}))},
+  ok(){return this.edit?'Ficha atualizada':'Animal cadastrado'}},
+ morte:{novo(id){this.aid=id||CTX.id;this.st={data:hoje(),obs:''};this.adding=null},
+  render(){const a=M.animais.get(this.aid);$('#b-morte').innerHTML=(a?`<p class="info">Animal: <b>${esc(nomeDe(a))}</b> · ${esc(classe(a))} · ${esc(idadeTxt(a))}</p>`:'')
+   +campo('data',this.st.data,'Quando?','type="date"')+campo('obs',this.st.obs,'Do que morreu? (se souber)')},
+  salvar(){const a=M.animais.get(this.aid);if(!a)return erro('Animal não encontrado');return R(reg({tipo:'morte',animal_id:a.id,nome:nomeDe(a),data:this.st.data||hoje(),obs:this.st.obs.trim()}))},
+  ok(){return 'Registrado'}}
+};
+function erro(m,ms){toast(m,true,ms);return null}
+let tt;function toast(m,bad,ms){const t=$('#toast');t.textContent=m;t.className='on'+(bad?' bad':'');clearTimeout(tt);tt=setTimeout(()=>t.className=bad?'bad':'',ms||2600)}
+function desconfirma(F){if(F.confirmado){F.confirmado=false;const b=$('#v-'+F.nome+' [data-salvar]');if(b)b.textContent=F.rotulo}}
+function novaOpcao(F){const i=$('#novo-in'),v=(i&&i.value||'').trim().replace(/\s+/g,' '),{campo:c,lista}=F.adding;F.adding=null;
+  if(v){const L=listas()[lista],ex=L.find(x=>x.toLowerCase()===v.toLowerCase());if(!ex)enfileirar([{acao:'nova_opcao',lista,valor:v}]);F.st[c]=ex||v;F.mudou&&F.mudou(c)}
+  F.render()}
+for(const nome in FORMS){const sec=$('#v-'+nome),F=FORMS[nome];F.nome=nome;F.rotulo=sec.querySelector('[data-salvar]').textContent;
+  sec.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(!b.hasAttribute('data-salvar'))desconfirma(F);
+    if(b.dataset.add){F.adding={campo:b.dataset.f,lista:b.dataset.add};F.render();const i=$('#novo-in');if(i)i.focus();return}
+    if(b.dataset.outro){const c=b.dataset.outro;F.st[c+'_id']='';F.st.outro[c]=!F.st.outro[c];if(!F.st.outro[c])F.st[c]='';F.render();const i=sec.querySelector(`input[data-k="${c}"]`);if(i)i.focus();return}
+    if(b.dataset.f&&b.dataset.v!==undefined){const k=b.dataset.f;F.st[k]=b.dataset.toggle&&F.st[k]===b.dataset.v?'':b.dataset.v;
+      if(k.endsWith('_id')&&F.st.outro){const c=k.slice(0,-3);F.st.outro[c]=false;F.st[c]=''}F.mudou&&F.mudou(k);F.render();return}
+    if(b.hasAttribute('data-novo-ok'))return novaOpcao(F);
+    if(b.dataset.step){const c=b.dataset.campo;F.st[c]=Math.max(1,(parseInt(F.st[c],10)||0)+ +b.dataset.step);F.render();return}
+    if(b.hasAttribute('data-tirar-foto')){F.st.foto=null;F.render();return}
+    if(b.dataset.comprador!==undefined){F.st.comprador=b.dataset.comprador;F.render();return}
+    if(b.hasAttribute('data-salvar')){const acoes=F.salvar();if(!acoes)return;enfileirar(acoes);toast(F.ok());desconfirma(F);F.novo('');voltar()}});
+  sec.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;desconfirma(F);F.st[k]=e.target.value;F.vivo&&F.vivo(k)});
+  sec.addEventListener('change',async e=>{if(!e.target.matches('[data-foto]')||!e.target.files[0])return;toast('Preparando a foto…');
+    try{F.st.foto=await lerImagem(e.target.files[0]);F.render();toast('Comprovante anexado')}catch(err){erro('Não deu para ler essa imagem')}});
+  sec.addEventListener('keydown',e=>{if(e.target.id==='novo-in'&&e.key==='Enter'){e.preventDefault();novaOpcao(F)}});
+  F.novo('')}
+
+/* ---------- telas de consulta ---------- */
+const itemAnimal=a=>`<li class="r"><button type="button" class="row" data-go="ficha" data-id="${esc(a.id)}"><span class="t"><b>${esc(nomeDe(a))}</b><span>${esc([classe(a),idadeTxt(a),a.pelagem,a.venda?'vendido para '+a.venda.comprador:a.morte?'morreu em '+dataBR(a.morte.data):''].filter(Boolean).join(' · '))}</span></span><span class="chev" aria-hidden="true">›</span></button></li>`;
+function itemVenda(v){const st=v.quitada?'quitada':'falta '+reais(v.falta);
+  return `<li class="r"><button type="button" class="row" data-go="venda" data-id="${esc(v.id)}"><span class="t"><b>${esc(v.comprador)}</b><span>${esc(nomeVenda(v))} · ${v.parcelado?`${v.pagas} de ${v.n} parcelas pagas`:'à vista'} · ${st}</span>${v.atrasado?`<span class="atr">${v.nAtras} ${v.nAtras===1?'parcela atrasada':'parcelas atrasadas'}: ${reais(v.atrasado)}</span>`:v.prox&&!v.quitada?`<span>próxima: ${dataBR(v.prox)} · ${reais(v.proxFalta)}${v.adiantado?` (de ${reais(v.proxC)})`:''}</span>`:''}</span><span class="chev" aria-hidden="true">›</span></button></li>`}
+const VIEWR={
+ animais(){const todos=[...M.animais.values()],no=todos.filter(noRancho).sort(porClasse),fora=todos.filter(a=>!noRancho(a)).sort(porClasse);
+  const G=[['Éguas',a=>classe(a)==='Égua'],['Cavalos',a=>classe(a)==='Cavalo'],['Potros e potras',a=>/^Potr/.test(classe(a))]];
+  $('#l-animais').innerHTML=G.map(([t,f])=>{const l=no.filter(f);return l.length?`<h3 class="gt">${t} (${l.length})</h3><ul class="lista">${l.map(itemAnimal).join('')}</ul>`:''}).join('')||'<p class="nota">Nenhum animal no rancho ainda.</p>';
+  $('#l-fora').innerHTML=fora.length?`<details class="cat"><summary>Vendidos e mortos (${fora.length})</summary><ul class="lista">${fora.map(itemAnimal).join('')}</ul></details>`:''},
+ ficha(){const a=M.animais.get(CTX.id);if(!a)return;const mae=a.mae_id&&M.animais.get(a.mae_id),pai=a.pai_id&&M.animais.get(a.pai_id),nasc=String(a.nascimento||'');
+  const kv=(k,v)=>v?`<div class="kv"><span>${k}</span><span>${v}</span></div>`:'',lk=(x,t)=>x?`<button type="button" class="lnk" data-go="ficha" data-id="${esc(x.id)}">${esc(nomeDe(x))}</button>`:esc(t||'');
+  const st=a.venda?`Vendido em ${dataBR(a.venda.data)} para ${esc(a.venda.comprador)} · <button type="button" class="lnk" data-go="venda" data-id="${esc(a.venda.id)}">ver venda</button>`:a.morte?`Morreu em ${dataBR(a.morte.data)}${a.morte.obs?' · '+esc(a.morte.obs):''}`:'No rancho';
+  const orig=a.origem==='nasceu'?'Nasceu no rancho':a.origem==='comprou'?'Comprado'+(+a.valor?' por '+reais(cents(a.valor)):'')+' em '+dataBR(a.data):'Já era dele';
+  const fil=a.filhos.slice().sort((x,y)=>String(y.nascimento).localeCompare(String(x.nascimento)));
+  $('#b-ficha').innerHTML=`<h2>${esc(nomeDe(a))}</h2><p class="sub" style="margin:0">${esc([classe(a),idadeTxt(a),a.pelagem].filter(Boolean).join(' · '))}</p><p class="status">${st}</p>
+   ${kv('Nascimento',nasc?(/^\d{4}$/.test(nasc)?'em '+nasc:dataBR(nasc)):'não informado')}${kv('Mãe',lk(mae,a.mae))}${kv('Pai',lk(pai,a.pai))}${kv('Registro',esc(a.registro))}${kv('Origem',orig)}${kv('Observação',esc(a.obs))}
+   ${fil.length?`<h3 class="gt">Filhos (${fil.length})</h3><ul class="lista">${fil.map(itemAnimal).join('')}</ul>`:''}
+   <div class="btns"><button type="button" class="btn lite" data-go="cadastro" data-id="${esc(a.id)}">Editar ficha</button>${noRancho(a)?`<button type="button" class="btn" data-go="vendi" data-id="${esc(a.id)}">Vender</button><button type="button" class="btn lite" data-go="morte" data-id="${esc(a.id)}">Registrar morte</button>`:''}
+   <button type="button" class="del" data-del="${esc(a.id)}" data-depois="voltar">Apagar cadastro</button></div>`},
+ vendas(){const ab=M.vendas.filter(v=>!v.quitada).sort((a,b)=>b.atrasado-a.atrasado||String(a.prox).localeCompare(String(b.prox))),q=M.vendas.filter(v=>v.quitada).sort((a,b)=>String(b.data).localeCompare(String(a.data)));
+  const aRec=soma(ab.map(v=>v.falta)),atr=soma(ab.map(v=>v.atrasado));
+  $('#b-vendas').innerHTML=`<div class="hero">${reais(aRec)}</div><p class="sub" style="margin:0">a receber de ${ab.length} ${ab.length===1?'venda':'vendas'}${atr?` · <b style="color:var(--out)">${reais(atr)} atrasado</b>`:''}</p>
+   ${ab.length?`<h3 class="gt">Em aberto</h3><ul class="lista">${ab.map(itemVenda).join('')}</ul>`:'<p class="nota" style="margin-top:16px">Ninguém está devendo.</p>'}
+   ${q.length?`<details class="cat"><summary>Quitadas (${q.length})</summary><ul class="lista">${q.map(itemVenda).join('')}</ul></details>`:''}`},
+ venda(){const v=M.vendas.find(x=>x.id===CTX.id);if(!v)return;const pp=v.pago-v.ent,hj=hoje(),linhas=[];
+  if(v.ent&&v.parcelado)linhas.push(`<div class="parc"><span>Ent.</span><span>${dataBR(v.data)} · <b>${reais(v.ent)}</b></span><span class="tag ${v.pago>=v.ent?'paga':'atrasada'}">${v.pago>=v.ent?'paga':'falta'}</span></div>`);
+  let acum=0;v.P.forEach((p,k)=>{const antes=acum;acum+=p.c;const s=pp>=acum?'paga':p.d<hj?'atrasada':'a vencer',parte=s!=='paga'&&pp>antes?pp-antes:0;
+   linhas.push(`<div class="parc"><span>${k+1}ª</span><span>${dataBR(p.d)} · <b>${reais(p.c-parte)}</b>${parte?`<small>já pagou ${reais(parte)} de ${reais(p.c)}</small>`:''}</span><span class="tag ${s}">${s}</span></div>`)});
+  const recs=v.recs.slice().sort((a,b)=>String(a.data).localeCompare(String(b.data)));
+  $('#b-venda').innerHTML=`<h2>${esc(v.comprador)}</h2><p class="sub" style="margin:0">${v.animal?`<button type="button" class="lnk" data-go="ficha" data-id="${esc(v.animal.id)}">${esc(nomeVenda(v))}</button>`:esc(nomeVenda(v))} · vendido em ${dataBR(v.data)}</p>
+   <div class="box"><div class="stat"><span>Total da venda<small>${v.parcelado?(v.ent?'entrada de '+reais(v.ent)+' + ':'')+resumoParcelas(v.P):'à vista'}</small></span><b>${reais(v.total)}</b></div>
+    <div class="stat"><span>Já recebeu</span><b>${reais(v.pago)}</b></div><div class="stat${v.atrasado?' bad':''}"><span>Falta${v.atrasado?`<small>${reais(v.atrasado)} atrasado</small>`:''}</span><b>${reais(v.falta)}</b></div></div>
+   ${linhas.length?`<h3 class="gt">Parcelas</h3>${linhas.join('')}`:''}
+   <h3 class="gt">Recebimentos (${recs.length})</h3><ul class="lista">${recs.map(r=>`<li><div class="t"><b>${reais(cents(r.valor))}</b><span>${esc([dataBR(r.data),r.obs].filter(Boolean).join(' · '))}</span></div>${temFoto(r)?`<button type="button" class="vf" data-ver-foto="${esc(r.id)}">Ver comprovante</button>`:''}<button type="button" class="del" data-del="${esc(r.id)}">Apagar</button></li>`).join('')||'<li><div class="t"><span>Nada recebido ainda.</span></div></li>'}</ul>
+   <div class="btns">${v.quitada?'':`<button type="button" class="btn in" data-go="recebi" data-id="${esc(v.id)}">Recebi uma parcela</button>`}<button type="button" class="del" data-del="${esc(v.id)}" data-depois="voltar">Apagar venda</button></div>`},
+ resumo(){const anoHj=+hoje().slice(0,4),anos=[...new Set(M.regs.map(r=>+String(r.data).slice(0,4)).filter(n=>n>1900).concat(anoHj))].sort();
+  if(!anos.includes(RS.ano))RS.ano=anos.includes(anoHj)?anoHj:anos[anos.length-1];
+  const ano=RS.ano,ult=ano===anoHj?+hoje().slice(5,7)-1:ano<anoHj?11:-1,doAno=d=>String(d).slice(0,4)===String(ano),mesDe=d=>+String(d).slice(5,7)-1;
+  const animais=[...M.animais.values()],ent=a=>String(a.origem==='nasceu'&&/^\d{4}-/.test(String(a.nascimento))?a.nascimento:a.data).slice(0,10);
+  const sai=a=>a.venda?String(a.venda.data).slice(0,10):a.morte?String(a.morte.data).slice(0,10):'',prim=animais.map(ent).filter(Boolean).sort()[0];
+  const cont=[];for(let m=0;m<12;m++){const fim=fimDoMes(ano,m);cont.push(m>ult||!prim||fim<prim?null:animais.filter(a=>ent(a)<=fim&&(!sai(a)||sai(a)>fim)).length)}
+  const ms=cont.filter(v=>v!==null),media=ms.length?soma(ms)/ms.length:0,vend=M.vendas.filter(v=>doAno(v.data)),recs=M.recs.filter(r=>doAno(r.data)),gas=M.gastos.filter(g=>doAno(g.data));
+  const inM=Array(12).fill(0),outM=Array(12).fill(0);for(const r of recs)inM[mesDe(r.data)]+=cents(r.valor);for(const g of gas)outM[mesDe(g.data)]+=cents(g.valor);
+  const gOp=soma(gas.filter(g=>cont[mesDe(g.data)]!==null).map(g=>cents(g.valor))),custo=ms.length&&media>0?gOp/media/ms.length:null;
+  const nas=animais.filter(a=>a.origem==='nasceu'&&doAno(a.nascimento||a.data)),nm=nas.filter(a=>a.sexo==='Macho').length;
+  const ab=M.vendas.filter(v=>!v.quitada),aRec=soma(ab.map(v=>v.falta)),atr=soma(ab.map(v=>v.atrasado));
+  if(RS.mes===null||RS.mes>Math.max(ult,0))RS.mes=ult>=0?ult:11;const m=RS.mes,max=Math.max(...inM,...outM,1);
+  const rm=recs.filter(r=>mesDe(r.data)===m),pc={};for(const g of gas.filter(g=>mesDe(g.data)===m))pc[g.categoria||'Outro']=(pc[g.categoria||'Outro']||0)+cents(g.valor);
+  const cats=Object.entries(pc).sort((a,b)=>b[1]-a[1]),maxC=cats.length?cats[0][1]:1,atual=ult>=0&&cont[ult]!==null?cont[ult]:animaisNo().length;
+  const cab=n=>n+(n===1?' animal':' animais');
+  $('#r-anos').innerHTML=anos.length>1?anos.map(a=>`<button type="button" class="chip" data-ano="${a}" aria-pressed="${a===ano}">${a}</button>`).join(''):'';
+  $('#r-corpo').innerHTML=`<div class="box"><h3>Animais</h3><div class="hero">${atual} <span>no rancho${ano<anoHj?' no fim do ano':''}</span></div>
+    <p class="sub" style="margin:2px 0 0">Nasceram em ${ano}: ${nas.length}${nas.length?` (${nm} ${nm===1?'macho':'machos'}, ${nas.length-nm} ${nas.length-nm===1?'fêmea':'fêmeas'})`:''} · vendidos: ${vend.length}</p></div>
+   <div class="box"><h3>Dinheiro em ${ano}</h3>
+    <div class="stat"><span>Vendas feitas<small>valor total, mesmo parcelado · ${cab(vend.length)}</small></span><b>${reais(soma(vend.map(v=>cents(v.valor))))}</b></div>
+    <div class="stat"><span>Recebido<small>dinheiro que entrou de fato</small></span><b>${reais(soma(inM))}</b></div>
+    <div class="stat"><span>Gastos</span><b>${reais(soma(outM))}</b></div>
+    <div class="stat"><span>Custo por animal<small>${custo===null?'falta cadastrar os animais':`${reais(gOp)} de gastos ÷ ${String(Math.round(media*10)/10).replace('.',',')} animais em média ÷ ${ms.length} ${ms.length===1?'mês':'meses'}`}</small></span><b>${custo===null?'–':reais(custo)+'<small>por mês</small>'}</b></div></div>
+   <div class="box"><h3>A receber hoje</h3><div class="stat${atr?' bad':''}"><span>${ab.length} ${ab.length===1?'venda em aberto':'vendas em aberto'}${atr?`<small>${reais(atr)} atrasado</small>`:''}</span><b>${reais(aRec)}</b></div>
+    <button type="button" class="btn lite" style="width:100%;margin-top:6px" data-go="vendas">Ver quem deve</button></div>
+   <div class="box"><h3>Entrou e saiu por mês</h3><div class="leg"><span><i style="background:var(--in)"></i>Recebido</span><span><i style="background:var(--out)"></i>Gastos</span></div>
+    <div class="cols">${inM.map((v,i)=>`<button type="button" class="col" data-mes="${i}" aria-pressed="${i===m}" aria-label="${MESL[i]}: recebido ${reais(v)}, gastos ${reais(outM[i])}"><span class="tr"><i class="in" style="height:${(v/max*100).toFixed(1)}%"></i><i class="out" style="height:${(outM[i]/max*100).toFixed(1)}%"></i></span><span><span class="sm">${MES[i][0].toUpperCase()}</span><span class="lg">${MES[i]}</span></span></button>`).join('')}</div>
+    <p class="sub" style="margin:6px 0 0">Toque num mês para ver o detalhe.</p>
+    <h3 style="margin-top:16px">${MESL[m]}: entrou ${reais(inM[m])}, saiu ${reais(outM[m])}</h3>
+    ${rm.map(r=>`<div class="brow"><span>${esc([r.venda.comprador,nomeVenda(r.venda)].join(' · '))}</span><b style="color:var(--in)">${reais(cents(r.valor))}</b></div>`).join('')}
+    ${cats.map(([k,v])=>`<div class="brow"><span>${esc(k)}</span><b>${reais(v)}</b><div class="bar"><i style="width:${(v/maxC*100).toFixed(1)}%"></i></div></div>`).join('')}
+    ${!rm.length&&!cats.length?'<p class="sub">Nada anotado neste mês.</p>':''}</div>`}
+};
+$('#v-resumo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ano){RS.ano=+b.dataset.ano;RS.mes=null;VIEWR.resumo()}else if(b.dataset.mes){RS.mes=+b.dataset.mes;VIEWR.resumo()}});
+
+/* ---------- apagar, ver foto ---------- */
+document.addEventListener('click',e=>{const f=e.target.closest('[data-ver-foto]');if(f)return verFoto(f.dataset.verFoto);
+  const b=e.target.closest('[data-del]');if(!b)return;
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.dataset.txt=b.textContent;b.textContent='Confirmar';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent=b.dataset.txt}},3500);return}
+  const regs=efetivos(),acoes=[];
+  for(const id of b.dataset.del.split(',')){const r=regs.find(x=>x.id===id);if(!r)continue;
+    if(r.tipo==='animal'){const a=M.animais.get(id);if(a&&(a.venda||a.morte||a.filhos.length)){b.classList.remove('sure');b.textContent=b.dataset.txt;return erro('Esse animal tem venda, morte ou filhos registrados. Apague esses registros antes.',5000)}}
+    acoes.push({acao:'apagar',id});if(r.tipo==='venda')for(const x of regs)if(x.tipo==='recebimento'&&x.venda_id===id&&vivo(x))acoes.push({acao:'apagar',id:x.id})}
+  if(!acoes.length)return;enfileirar(acoes);toast('Apagado');if(b.dataset.depois==='voltar')voltar()});
+
+/* ---------- navegação ---------- */
+const VIEWS=['home','nasceu','vendi','recebi','gasto','cadastro','morte','animais','ficha','vendas','venda','resumo','ajustes'];
+function mostrar(){const v=vista();
+  if((v==='ficha'||v==='morte')&&!M.animais.get(CTX.id))return location.replace('#animais');
+  if(v==='venda'&&!M.vendas.find(x=>x.id===CTX.id))return location.replace('#vendas');
+  for(const x of VIEWS)$('#v-'+x).hidden=x!==v;$('#top').classList.toggle('compact',v!=='home');
+  for(const x in FORMS)if(x!==v)$('#b-'+x).innerHTML='';
+  if(FORMS[v])FORMS[v].render();if(VIEWR[v]){if(v==='resumo')RS.mes=null;VIEWR[v]()}
+  if(v==='ajustes'){$('#cf-api').value=S.api;$('#cf-token').value=S.token;$('#cf-demo').hidden=!!S.api;
+    statusCfg()}
+  window.scrollTo(0,0)}
+function ir(v,id){const top=pilhaNav[pilhaNav.length-1];if(top.v===v){top.id=id;CTX.id=id;mostrar();return}
+  pilhaNav.push({v,id});CTX.id=id;location.hash=v}
+function voltar(){if(pilhaNav.length>1)history.back();else location.hash=''}
+addEventListener('hashchange',()=>{const h=vista(),n=pilhaNav.length;
+  if(h==='home'){pilhaNav.length=1}else if(n>1&&pilhaNav[n-2].v===h&&pilhaNav[n-1].v!==h)pilhaNav.pop();else if(pilhaNav[n-1].v!==h)pilhaNav.push({v:h,id:''});
+  CTX.id=pilhaNav[pilhaNav.length-1].id;mostrar()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const v=b.dataset.go,id=b.dataset.id||'';
+  if(v==='home')return voltar();if(FORMS[v]){FORMS[v].novo(id);desconfirma(FORMS[v])}ir(v,id)});
+$('#pill').addEventListener('click',()=>{if(!S.api)ir('ajustes','');else sync()});
+$('#cf-salvar').addEventListener('click',()=>{const a=$('#cf-api').value.trim(),t=$('#cf-token').value.trim();
+  if(a&&!/^https:\/\/script\.google\.com\/.*\/s\/[^/]+\/exec\b/.test(a))return erro('Use o endereço do App da Web: começa com https://script.google.com/macros/s/ e termina em /exec',6000);
+  if(a!==S.api){if(!S.api)S.pend=[];S.regs=[];S.listas=null}S.api=a;S.token=t;S.erro='';if(!a)semear();gravar();noLink();render();mostrar();sync()});
+$('#cf-demo').addEventListener('click',()=>{semear();gravar();render();toast('Dados de teste recomeçados')});
+
+/* ---------- dados de exemplo (só no modo de teste) ---------- */
+function statusCfg(){const n=S.pend.length,g=n?` ${n} ${n===1?'registro guardado':'registros guardados'} neste celular, esperando para enviar.`:'';
+  $('#cf-status').textContent=!S.api?'Sem planilha: modo de teste.':S.erro==='rede'?'Não consegui falar com a planilha. Se o celular está com internet, confira o endereço: precisa ser o do App da Web (começa com https://script.google.com/macros/s/ e termina em /exec), e o script precisa estar publicado para "Qualquer pessoa".'+g:S.erro?'Problema: '+S.erro+'.'+g:'Conectado à planilha.'+g}
+function semear(){S.regs=[];S.pend=[];S.listas=null;
+  const A=o=>{const r=reg({tipo:'animal',origem:'ja_tinha',data:'2026-01-05',criado_em:'2026-01-05T12:00:00.000Z',...o});S.regs.push(r);return r};
+  const filho=(m,p)=>({mae:m.nome,mae_id:m.id,pai:p.nome,pai_id:p.id});
+  const estrela=A({nome:'Estrela',sexo:'Fêmea',nascimento:'2014',pelagem:'Tordilho'}),morena=A({nome:'Morena',sexo:'Fêmea',nascimento:'2016-10-12',pelagem:'Castanho'});
+  const perola=A({nome:'Pérola',sexo:'Fêmea',nascimento:'2018',pelagem:'Alazão'}),joia=A({nome:'Jóia',sexo:'Fêmea',nascimento:'2019-09-03',pelagem:'Baio'});
+  const bonita=A({nome:'Bonita',sexo:'Fêmea',nascimento:'2015',pelagem:'Preto'}),trovao=A({nome:'Trovão',sexo:'Macho',nascimento:'2013',pelagem:'Tordilho',obs:'garanhão'});
+  A({nome:'Pingo',sexo:'Macho',nascimento:'2010',pelagem:'Alazão',obs:'cavalo de lida'});
+  const faisca=A({nome:'Faísca',sexo:'Fêmea',nascimento:'2024-10-20',pelagem:'Tordilho',...filho(estrela,trovao)});
+  const relampago=A({nome:'Relâmpago',sexo:'Macho',nascimento:'2024-11-15',pelagem:'Castanho',...filho(morena,trovao)});
+  const duque=A({nome:'Duque',sexo:'Macho',nascimento:'2025-09-10',pelagem:'Alazão',...filho(perola,trovao)});
+  const N=(d,o)=>A({origem:'nasceu',nascimento:d,data:d,criado_em:d+'T12:00:00.000Z',...o});
+  N('2026-09-14',{sexo:'Fêmea',pelagem:'Baio',...filho(joia,trovao)});N('2026-10-02',{nome:'Zorro',sexo:'Macho',pelagem:'Preto',...filho(bonita,trovao)});
+  const V=(o,recs)=>{const v=reg({tipo:'venda',criado_em:o.data+'T12:00:00.000Z',...o});S.regs.push(v);
+    for(const[d,val,obs]of recs)S.regs.push(reg({tipo:'recebimento',venda_id:v.id,comprador:o.comprador,nome:o.nome,data:d,valor:val,obs:obs||'',criado_em:d+'T12:00:00.000Z'}))};
+  V({animal_id:faisca.id,nome:'Faísca',comprador:'Carlos Henrique',data:'2026-03-10',valor:15000,entrada:3000,parcelas:10,valor_parcela:1200,primeiro_vencimento:'2026-04-10'},
+    [['2026-03-10',3000,'Entrada'],['2026-04-10',1200],['2026-05-12',1200],['2026-06-10',1200],['2026-07-11',1200],['2026-08-10',1200],['2026-09-15',1200]]);
+  V({animal_id:relampago.id,nome:'Relâmpago',comprador:'Haras Boa Vista',data:'2026-07-20',valor:9500,entrada:9500},[['2026-07-20',9500,'À vista']]);
+  V({animal_id:duque.id,nome:'Duque',comprador:'Marcos',data:'2026-08-05',valor:9600,parcelas:12,valor_parcela:800,primeiro_vencimento:'2026-09-05'},[['2026-09-05',800],['2026-10-06',800],['2026-11-05',800]]);
+  const G=(d,valor,categoria,obs='')=>S.regs.push(reg({tipo:'gasto',valor,categoria,obs,data:d,criado_em:d+'T12:00:00.000Z'}));
+  for(let m=1;m<=11;m++){const mm=pad2(m);G(`2026-${mm}-05`,900,'Ração');G(`2026-${mm}-25`,800,'Mão de obra');if(m%2)G(`2026-${mm}-20`,250,'Ferrador')}
+  G('2026-03-15',400,'Veterinário');G('2026-04-08',320,'Remédio/vacina');G('2026-10-08',320,'Remédio/vacina');G('2026-06-12',1200,'Doma','doma do Duque');G('2026-09-25',350,'Registro','registro dos potros')}
+
+/* ---------- início ---------- */
+ler();
+try{const q=new URLSearchParams(location.search),a=q.get('api'),t=q.get('token')||'';
+  if(a&&(a!==S.api||t!==S.token)&&!(IOS&&S.api&&S.link===location.search)){if(a!==S.api){if(!S.api)S.pend=[];S.regs=[];S.listas=null}S.api=a;S.token=t;S.link=location.search;gravar()}
+  if(a&&!IOS)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+noLink();
+if(!S.api&&!S.regs.length){semear();gravar()}
+render();if(vista()!=='home'){pilhaNav.push({v:vista(),id:''})}mostrar();sync();
+addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+}
+</script>
+</body>
+</html>
