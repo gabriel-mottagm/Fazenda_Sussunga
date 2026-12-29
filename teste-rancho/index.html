@@ -172,12 +172,17 @@ function pessoas(){
   return[...new Set(vendas.map(v=>v.quem))].map(q=>{
     const vs=vendas.filter(v=>v.quem===q),r=refs(x=>x.v.quem===q),ab=r.filter(x=>!pagaT(x.p)),at=ab.filter(x=>atrasada(x.p));
     const datas=ab.map(x=>x.p.d).sort();
-    return{q,vs,total:soma(vs.map(totalV)),rec:soma(vs.map(recebV)),falta:soma(ab.map(x=>aberto(x.p))),ate:datas[datas.length-1],atraso:soma(at.map(x=>aberto(x.p))),nat:at.length,desde:at.map(x=>x.p.d).sort()[0]};
+    return{q,vs,total:soma(vs.map(totalV)),rec:soma(vs.map(recebV)),falta:soma(ab.map(x=>aberto(x.p))),ate:datas[datas.length-1],atraso:soma(at.map(x=>aberto(x.p))),nat:at.length,tat:at.length?emAtraso(at):'',desde:at.map(x=>x.p.d).sort()[0]};
   });
 }
 const nomesDe=rs=>cap(junta([...new Set(rs.map(x=>x.v))].flatMap(v=>v.animais)));
+/* Atraso em meses, não em parcelas: quem comprou dois animais atrasa duas parcelas por mês, e contar parcelas fazia o atraso parecer o dobro. */
+function emAtraso(rs){
+  const m=new Set(rs.map(x=>x.p.d.slice(0,7))).size,n=[...new Set(rs.map(x=>x.v))].reduce((t,v)=>t+v.animais.length,0);
+  return plural(m,'mês atrasado','meses atrasados')+(n>1?`, ${n}\u00a0animais`:'');
+}
 function detalhe(rs,at){
-  if(at)return plural(rs.length,'parcela atrasada','parcelas atrasadas');
+  if(at)return emAtraso(rs);
   if(rs.length===1){const x=rs[0];return`${nomeV(x.v)}, parcela ${x.i+1} de ${x.v.parc.length}`}
   return`${rs.length} parcelas: `+junta(rs.map(x=>`${R(aberto(x.p))} (${junta(x.v.animais)})`));
 }
@@ -188,7 +193,7 @@ function doMes(ym){
     const ent=soma(p.vs.filter(v=>v.em.slice(0,7)===ym).map(v=>v.ent)),veio=r2(ent+soma(noMes.map(x=>x.p.p))+(atual?soma(meus.filter(x=>x.p.d.slice(0,7)<ym).map(x=>x.p.extra)):0));
     entrou=r2(entrou+veio);
     if(late.length){const v=soma(late.map(x=>aberto(x.p)));atraso=r2(atraso+v);const desde=late.map(x=>x.p.d).sort()[0];
-      faltam.push({k:'atraso',q:p.q,rs:late,v,an:nomesDe(late),quando:plural(late.length,'parcela atrasada','parcelas atrasadas')+', desde '+mesAno(desde),det:detalhe(late,1),ord:1})}
+      faltam.push({k:'atraso',q:p.q,rs:late,v,an:nomesDe(late),quando:emAtraso(late)+', desde '+mesAno(desde),det:detalhe(late,1),ord:1})}
     if(ab.length){const v=soma(ab.map(x=>aberto(x.p)));falta=r2(falta+v);const ds=[...new Set(ab.map(x=>dia(x.p.d)))].sort((a,b)=>a-b),venc=ab.every(x=>x.p.d<HOJE),hoje=ab.every(x=>x.p.d===HOJE),dd=ds.length===1?'dia '+ds[0]:'dias '+junta(ds),parte=soma(ab.map(x=>x.p.p));
       faltam.push({k:'mes',q:p.q,rs:ab,v,an:nomesDe(ab),venc:venc||hoje,quando:hoje?'Vence hoje':ab.length>1?`${ab.length} parcelas, ${venc?'venceram':'vencem'} ${dd}`:(venc?'Venceu ':'Vence ')+dd,parte,det:detalhe(ab),ord:2+ds[0]/100})}
     if(!late.length&&!ab.length&&veio>0)pagaram.push({q:p.q,v:veio});
@@ -255,7 +260,7 @@ home(){
 <div class="heroi" style="font-size:min(54px,13.7vw);line-height:1.1;color:var(--luz)">${R(fal)}</div>${ate?`<p style="margin-top:3px;font-size:21px">até ${mesAno(ate)}</p>`:''}</header>`
   +tela(h2(m.nome,28)+p(`${np} de ${nt} já pagaram`,21,2)
   +`<div role="img" aria-label="${np} pagos, ${nl} com atraso, ${nt-np-nl} por receber" style="display:flex;gap:4px;margin-top:8px">${m.pagaram.map(()=>quadro('pago')).join('')}${m.faltam.map(i=>quadro(i.k==='atraso'?'atraso':'')).join('')}</div>`
-  +(at_.length?`<button type="button" class="alerta"${at_.length===1?at('pessoa',at_[0].q):at('ir','devedores')}>${ic('alerta',32,2.4)}<span>${at_.length===1?`${esc(at_[0].q)} atrasou ${plural(at_[0].nat,'parcela','parcelas')}: ${R(atraso)}`:`${at_.length} compradores com atraso: ${R(atraso)}`}</span></button>`:'')
+  +(at_.length?`<button type="button" class="alerta"${at_.length===1?at('pessoa',at_[0].q):at('ir','devedores')}>${ic('alerta',32,2.4)}<span>${at_.length===1?`${esc(at_[0].q)}: ${at_[0].tat}<br>${R(atraso)}`:`${at_.length} compradores com atraso: ${R(atraso)}`}</span></button>`:'')
   +`<div style="margin-top:10px">${bt('Quem falta pagar','mes',MESHOJE,'azul',{h:62,f:22})}</div>`
   +h2('Ano por ano',28,34)+p('O que ainda vai entrar',20,2)
   +`<ul style="margin-top:7px">${at_.length?barra('Atrasado',atraso,maior,at_.length===1?'pessoa':'ir',at_.length===1?at_[0].q:'devedores','vermelho'):''}${an.map(a=>barra(a.a,a.v,maior,'ano',a.a)).join('')}</ul>`
@@ -307,7 +312,7 @@ pessoa(){
   const g=pessoas().find(x=>x.q===U.q),prazo=v=>{const vs=v.parc.map(x=>x.v),n=v.parc.filter(pagaT).length;if(!vs.length)return'Pagou tudo de uma vez';return(v.ent?`Deu ${R(v.ent)} de entrada. `:'')+`Pagou ${n} de ${plural(vs.length,'parcela','parcelas')} de ${R(vs[0])}`+(new Set(vs).size<2?'':vs[vs.length-1]!==vs[0]?`, a última de ${R(vs[vs.length-1])}`:`, uma de ${R(Math.max(...vs))}`)};
   return tela(topo()+h1(esc(g.q),32)+pilha([linha('Vendi por',R(g.total)),linha('Já recebi',R(g.rec),'azulado')],6,14)+`<div style="height:3px;margin:12px 0;background:var(--tinta)"></div>`
   +(g.falta>0?`<p style="font-size:21px;font-weight:700">Falta receber</p>${heroi(R(g.falta),46)}${p('até '+mesAno(g.ate),21,3)}`:p('<b>Pagou tudo.</b>',23,0))
-  +(g.nat?`<div class="vermelho" style="display:flex;align-items:center;gap:10px;margin-top:14px;font-size:20px;font-weight:700;line-height:1.25">${ic('alerta',31,2.4)}<span>Atrasou ${plural(g.nat,'parcela','parcelas')}, desde ${mesAno(g.desde)}: ${R(g.atraso)}</span></div>`:'')
+  +(g.nat?`<div class="vermelho" style="display:flex;align-items:center;gap:10px;margin-top:14px;font-size:20px;font-weight:700;line-height:1.25">${ic('alerta',31,2.4)}<span>${g.tat}<br>Desde ${mesAno(g.desde)}: ${R(g.atraso)}</span></div>`:'')
   +g.vs.map(v=>{const n=v.parc.filter(pagaT).length,l=v.parc.filter(atrasada).length;return h2(esc(nomeV(v)),23,29)+p(`Vendi em ${mesAno(v.em)} por ${R(totalV(v))}`,18,3)+p(prazo(v),18,2)+(v.parc.length?`<div class="dez" role="img" aria-label="${n} pagas, ${l} atrasadas, de ${v.parc.length}">${v.parc.map(x=>quadro(pagaT(x)?'pago':atrasada(x)?'atraso':x.p>0?'parte':'')).join('')}</div>`:'')}).join('')
   +(g.falta>0?`<div style="margin-top:24px">${bt('Recebi um pagamento','recebiDe',g.q,'azul',{h:64,f:21})}</div>`:''),'home');
 },
