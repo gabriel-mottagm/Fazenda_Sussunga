@@ -205,7 +205,17 @@ const larg=(v,mx)=>v>0?Math.max(3,Math.round(v/mx*100))+'%':'0%';
 function pagar(quem,rs,valor){
   let r=valor;const log=[],velha=p=>p.d.slice(0,7)<MESHOJE,por=x=>{const k=Math.min(r,aberto(x.p));if(k>0){x.p.p=r2(x.p.p+k);if(velha(x.p))x.p.extra=r2(x.p.extra+k);log.push([x.p,k]);r=r2(r-k)}},ordem=l=>[...l].sort((a,b)=>a.p.d<b.p.d?-1:a.p.d>b.p.d?1:0);
   ordem(rs).forEach(por);ordem(refs(x=>x.v.quem===quem)).forEach(por);
-  return()=>log.forEach(([p,k])=>{p.p=r2(p.p-k);if(velha(p))p.extra=r2(p.extra-k)});
+  return log;
+}
+/* Cada recebimento fica com a lista do que pagou, para poder ser desfeito a qualquer momento, em qualquer ordem. */
+let recibos=[],proxRec=1;
+const oRecibo=id=>recibos.find(r=>r.id===id);
+function desfazRecibo(r){r.log.forEach(([p,k])=>{p.p=r2(p.p-k);if(p.d.slice(0,7)<MESHOJE)p.extra=r2(p.extra-k)});recibos=recibos.filter(x=>x!==r)}
+const recibosDe=(q,ym)=>recibos.filter(r=>r.quem===q&&(r.ym===ym||r.log.some(([p])=>p.d.slice(0,7)===ym)));
+for(const p of pessoas()){            // o que já estava pago neste mês antes de abrir o teste
+  const rs=refs(x=>x.v.quem===p.q&&x.p.d.slice(0,7)===MESHOJE&&x.p.p>0);if(!rs.length)continue;
+  recibos.push({id:proxRec++,quem:p.q,valor:soma(rs.map(x=>x.p.p)),dia:null,ym:MESHOJE,resto:0,log:rs.map(x=>[x.p,x.p.p]),
+    det:rs.length===1?detalhe(rs):`${rs.length} parcelas: `+junta(rs.map(x=>`${R(x.p.p)} (${junta(x.v.animais)})`))});
 }
 
 /* ---------- peças das telas ---------- */
@@ -227,6 +237,7 @@ const quadro=t=>`<span class="q ${t}">${t==='pago'?'<svg aria-hidden="true" view
 const campo=(id,rot,val,rs,m=22)=>`<div style="margin-top:${m}px"><label class="rot" for="${id}">${rot}</label><div class="campo${rs?' rs':''}"><input id="${id}" data-i="${id}"${rs?' data-rs inputmode="decimal"':' autocapitalize="words"'} type="text" autocomplete="off" value="${esc(val)}"></div></div>`;
 const escolheDia=(id,rot,val,m=22)=>`<div style="margin-top:${m}px"><span class="rot">${rot}</span><div class="btn data dia"><span data-t="${id}">${val?porExtenso(val):'Escolher o dia'}</span>${ic('dia',26,2.4)}<input type="date" data-d="${id}" value="${val&&val.length===10?val:''}" aria-label="${rot}"></div></div>`;
 const erro='<p class="erro" role="alert"></p>';
+const aviso=()=>U.aviso?`<p class="azulado" role="status" style="display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:20px;font-weight:700;line-height:1.25">${ic('certo',24,3.4)}<span>${U.aviso}</span></p>`:'';
 const carimbo=(t,g)=>`<span class="carimbo${g?' enorme':''}"${g&&t.length>4?' style="padding:12px 26px;font-size:48px"':''}>${t}</span>`;
 
 /* ---------- onde estou e o que está sendo preenchido ---------- */
@@ -252,11 +263,11 @@ home(){
 },
 mes(){
   const m=doMes(U.ym),outro=U.ym===MESHOJE?mais(HOJE,1).slice(0,7):MESHOJE,no=cap(MES[pd(outro+'-01')[1]-1]).toLowerCase();
-  const cartao=i=>`<li class="cartao${i.k==='atraso'?' atraso':''}"><b style="display:block;font-size:23px;line-height:1.2">${esc(i.q)}</b><span style="display:block;margin-top:2px;line-height:1.3">${esc(i.an)}</span><span class="${i.k==='atraso'?'vermelho':''}" style="display:block;line-height:1.3;font-weight:${i.k==='atraso'||i.venc?700:400}">${i.quando}</span>${i.parte?`<span class="azulado" style="display:block;line-height:1.3;font-weight:700">Já pagou ${R(i.parte)}</span>`:''}
+  const cartao=i=>`<li class="cartao${i.k==='atraso'?' atraso':''}"><b style="display:block;font-size:23px;line-height:1.2">${esc(i.q)}</b><span style="display:block;margin-top:2px;line-height:1.3">${esc(i.an)}</span><span class="${i.k==='atraso'?'vermelho':''}" style="display:block;line-height:1.3;font-weight:${i.k==='atraso'||i.venc?700:400}">${i.quando}</span>${i.parte?`<button type="button" class="limpo azulado"${at('recebido',i.q)} style="display:flex;align-items:center;justify-content:space-between;min-height:54px;padding:0;font-size:20px;font-weight:700"><span>Já pagou ${R(i.parte)}</span>${ic('seta',22,3)}</button>`:''}
 <span style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px"><b style="font-size:24px;white-space:nowrap">${R(i.v)}</b>${bt('Recebi','recebi',i.k+'|'+i.q,'azul',{h:55,f:21,st:'width:44%;padding:9px 7px'})}</span></li>`;
-  return tela(topo()+h1(m.nome,32)+`<div class="pilha" style="gap:4px;margin:8px 0 20px">${linha('Já entrou',R(m.entrou),'azulado')}${linha('Falta entrar',R(m.falta))}${m.atraso?linha('Atrasado',R(m.atraso),'vermelho'):''}</div>`
+  return tela(topo()+aviso()+h1(m.nome,32)+`<div class="pilha" style="gap:4px;margin:8px 0 20px">${linha('Já entrou',R(m.entrou),'azulado')}${linha('Falta entrar',R(m.falta))}${m.atraso?linha('Atrasado',R(m.atraso),'vermelho'):''}</div>`
   +(m.faltam.length?h2('Falta pagar',24)+`<ul class="pilha" style="gap:12px;margin-top:10px">${m.faltam.map(cartao).join('')}</ul>`:p('<b>Todo mundo já pagou.</b>',23,0))
-  +(m.pagaram.length?h2('Já pagaram',24,31)+`<ul style="margin-top:4px">${m.pagaram.map(i=>`<li class="fio" style="display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:64px"><span><b style="display:block;font-size:21px;line-height:1.2">${esc(i.q)}</b><span style="display:block;font-size:20px;line-height:1.3">${R(i.v)}</span></span>${carimbo('Pago')}</li>`).join('')}</ul>`:'')
+  +(m.pagaram.length?h2('Já pagaram',24,31)+p('Errou? Toque no nome para desfazer.',18,3)+`<ul style="margin-top:4px">${m.pagaram.map(i=>{const tem=recibosDe(i.q,U.ym).length,d=`<span style="flex:1"><b style="display:block;font-size:21px;line-height:1.2">${esc(i.q)}</b><span style="display:block;font-size:20px;line-height:1.3">${R(i.v)}</span></span>${carimbo('Pago')}`,e='display:flex;align-items:center;gap:12px;min-height:64px;padding:6px 0';return`<li class="fio">${tem?`<button type="button" class="limpo"${at('recebido',i.q)} style="${e}">${d}${ic('seta',22,3)}</button>`:`<div style="${e}">${d}</div>`}</li>`}).join('')}</ul>`:'')
   +`<div style="margin-top:24px">${bt(U.ym===MESHOJE?'Ver '+no:'Voltar para '+no,'mes',outro)}</div>`,'home');
 },
 confirma(){
@@ -268,12 +279,17 @@ confirma(){
   +pilha([bt(c.outro?`Foi ${R(i.v)} mesmo`:'Pagou outro valor','outroValor'),
    `<span class="btn foto">${c.foto?`<img src="${c.foto}" alt="Foto escolhida" style="width:44px;height:44px;border-radius:8px;object-fit:cover;border:2px solid var(--couro)">`:ic('foto',23)}<span>${c.foto?'Trocar a foto do Pix':'Guardar foto do Pix'}</span><input type="file" accept="image/*" data-foto aria-label="Guardar foto do Pix"></span>`],12,26));
 },
+recebido(){
+  const l=recibosDe(U.q,U.ym);
+  return tela(topo()+h1(esc(U.q)+' pagou',32)+`<ul class="pilha" style="gap:14px;margin-top:16px">${l.map(r=>`<li class="cartao">${heroi(R(r.valor),46)}<span style="display:block;margin-top:4px;font-size:20px;line-height:1.3">${r.dia?rotDia(r.dia):'Anotado antes do teste'}</span><span style="display:block;margin-top:2px;line-height:1.3">${esc(r.det)}</span><div style="margin-top:14px">${bt('Errei, desfazer','desfazRec',r.id)}</div></li>`).join('')}</ul>`
+  +`<div style="margin-top:14px">${bt('Está certo, voltar','voltar',null,'azul',{h:64,f:22})}</div>`,'home');
+},
 pago(){
-  const f=feito,tot=soma(pessoas().map(x=>x.falta));
+  const f=oRecibo(U.id),tot=soma(pessoas().map(x=>x.falta));
   return tela(`<div style="display:flex;justify-content:center;padding:71px 0 49px">${carimbo('Pago',1)}</div>`+h1(`${esc(f.quem)}, ${R(f.valor)}`,30)+p('Está anotado'+(f.dia===HOJE?'.':`: ${rotDia(f.dia).toLowerCase()}.`)+(f.foto?' A foto do Pix foi junto.':''),21,5)
   +(f.resto>0?p(`<b>Ainda faltam ${R(f.resto)} desta vez.</b>`,21,5):'')
   +`<div style="height:3px;margin:24px 0 17px;background:var(--couro)"></div>`+p('Agora falta receber',21,0)+heroi(R(tot),48)
-  +pilha([bt('Quem falta pagar','mes',f.ym,'azul',{h:64,f:22}),bt('Errei, desfazer','desfazer')],12,29),'home');
+  +pilha([bt('Quem falta pagar','mes',f.ym,'azul',{h:64,f:22}),bt('Errei, desfazer','desfazRec',f.id)],12,29),'home');
 },
 ano(){
   const an=porAno(),y=an.findIndex(a=>a.a===U.ano),a=an[y],mx=Math.max(...a.m),k=a.m.indexOf(mx),maior=refs(x=>!pagaT(x.p)&&!atrasada(x.p)&&pd(x.p.d)[0]===a.a&&pd(x.p.d)[1]===k+1).sort((p,q)=>aberto(q.p)-aberto(p.p))[0];
@@ -307,7 +323,7 @@ vendidos(){
 },
 ficha(){
   const a=doAnimal(U.id),li=(r,v)=>v?`<div class="fio" style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 0;font-size:20px"><span>${r}</span><b style="text-align:right">${v}</b></div>`:'';
-  return tela(topo()+(U.aviso?`<p class="azulado" role="status" style="display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:20px;font-weight:700">${ic('certo',24,3.4)}${U.aviso}</p>`:'')+h1(esc(a.nome))+p(idade(a),23,4)
+  return tela(topo()+aviso()+h1(esc(a.nome))+p(idade(a),23,4)
   +`<div style="margin-top:14px">${li('Mãe',esc(a.mae||'Não sei'))}${li('Pai',esc(a.pai||'Não sei'))}${li('Cor',esc(a.cor||'Não anotada'))}${li('Nasceu',!a.nasc?'Não sei':a.nasc.length<10?'em '+a.nasc:porExtenso(a.nasc))}${li('Comprei por',a.compra?R(a.compra):'')}</div>`
   +pilha([bt('Vendi este animal','vendiEste',a.id,'couro',{h:67,f:23}),bt('Corrigir a ficha','corrigir',a.id),bt('Morreu','ir2','morreu|'+a.id)],12,26),'cavalos');
 },
@@ -379,12 +395,13 @@ function contaVenda(f){
 }
 
 /* ---------- navegação: cada tela é uma entrada no histórico, então o botão voltar do celular também funciona ---------- */
-const PAI={mes:()=>({tela:U.de||'home'}),confirma:()=>U.de||{tela:'mes',ym:U.ym},pago:()=>({tela:'mes',ym:MESHOJE}),ano:()=>({tela:'home'}),devedores:()=>({tela:'home'}),pessoa:()=>U.de||{tela:'devedores'},vendidos:()=>({tela:'cavalos'}),ficha:()=>({tela:'cavalos'}),corrigir:()=>({tela:'ficha',id:U.id}),morreu:()=>({tela:'ficha',id:U.id}),
+const PAI={mes:()=>({tela:U.de||'home'}),confirma:()=>U.de||{tela:'mes',ym:U.ym},pago:()=>({tela:'mes',ym:MESHOJE}),recebido:()=>({tela:'mes',ym:U.ym}),ano:()=>({tela:'home'}),devedores:()=>({tela:'home'}),pessoa:()=>U.de||{tela:'devedores'},vendidos:()=>({tela:'cavalos'}),ficha:()=>({tela:'cavalos'}),corrigir:()=>({tela:'ficha',id:U.id}),morreu:()=>({tela:'ficha',id:U.id}),
  nasceu:()=>({tela:U.de||'cavalos'}),comprei:()=>({tela:U.de||'cavalos'}),vendi1:()=>({tela:'anotar'}),vendi2:()=>U.ficha?{tela:'ficha',id:U.ficha}:{tela:'vendi1'},vendi3:()=>({tela:'vendi2',ficha:U.ficha}),vendi4:()=>({tela:'vendi3',ficha:U.ficha}),vendi5:()=>({tela:'vendi4',ficha:U.ficha})};
 function guarda(u){          // telas que deixaram de fazer sentido (item já pago, animal que saiu, formulário já guardado)
   if(!TELAS[u.tela])return{tela:'home'};
   if(u.tela==='confirma'&&(!achaItem(u)||!F.conf))return{tela:'mes',ym:u.ym||MESHOJE};
-  if((u.tela==='pago'||u.tela==='feito')&&(!feito||feito.tela!==u.tela))return{tela:u.tela==='pago'?'home':'cavalos'};
+  if(u.tela==='pago'&&!oRecibo(u.id)||u.tela==='recebido'&&!recibosDe(u.q,u.ym).length)return{tela:'mes',ym:u.ym||MESHOJE};
+  if(u.tela==='feito'&&!feito)return{tela:'cavalos'};
   if(['ficha','corrigir','morreu'].includes(u.tela)&&!doAnimal(u.id))return{tela:'cavalos'};
   if(u.tela==='corrigir'&&!F.ed)return{tela:'ficha',id:u.id};
   if(u.tela==='pessoa'&&!vendas.some(v=>v.quem===u.q))return{tela:'devedores'};
@@ -406,7 +423,7 @@ function desenha(){
 }
 function chega(y){desenha();scrollTo(0,y);const h=app.querySelector('h1');if(h)h.focus({preventScroll:true})}
 function ir(u,troca){
-  H[I].y=scrollY;if(!troca){I++;H.length=I}
+  H[I].y=scrollY;delete H[I].u.aviso;if(!troca){I++;H.length=I}
   H[I]={u,y:0};U=u;history[troca?'replaceState':'pushState']({i:I},'');chega(0);
 }
 function volta(){
@@ -430,9 +447,11 @@ const A={
   simRecebi:()=>{
     const i=achaItem(U),c=F.conf,v=c.outro?num(c.v):i.v,deve=pessoas().find(x=>x.q===i.q).falta;
     if(!(v>0))return falta('Escreva quanto você recebeu.');if(v>deve)return falta(`É mais do que falta: ${esc(i.q)} só deve ${R(deve)}.`);
-    const desfaz=pagar(i.q,i.rs,v);feito={tela:'pago',quem:i.q,valor:v,dia:c.dia,foto:!!c.foto,resto:r2(Math.max(0,i.v-v)),ym:U.ym,desfaz};ir({tela:'pago'},true);
+    const r={id:proxRec++,quem:i.q,valor:v,dia:c.dia,foto:!!c.foto,resto:r2(Math.max(0,i.v-v)),ym:U.ym,det:i.det,log:null};r.log=pagar(i.q,i.rs,v);recibos.push(r);ir({tela:'pago',id:r.id},true);
   },
-  desfazer:()=>{const f=feito;f.desfaz();feito=null;ir(f.tela==='pago'?{tela:'mes',ym:f.ym}:{tela:f.aba},true)},
+  desfazer:()=>{const f=feito;f.desfaz();feito=null;ir({tela:f.aba},true)},
+  recebido:q=>ir({tela:'recebido',q,ym:U.ym}),
+  desfazRec:id=>{const r=oRecibo(+id);if(!r)return;desfazRecibo(r);ir({tela:'mes',ym:r.ym,aviso:`Desfeito: ${esc(r.quem)}, ${R(r.valor)}`},true)},
   nasceu:de=>{F.po=POTRO();ir({tela:'nasceu',de})}, comprei:de=>{F.co=COMPRA();ir({tela:'comprei',de})}, vendi:()=>{F.ve=VENDA();ir({tela:'vendi1'})}, vendiEste:id=>{F.ve={...VENDA(),animal:id};ir({tela:'vendi2',ficha:id})},
   guardaPotro:()=>{
     const f=F.po;if(!f.mae)return falta('Falta dizer quem é a mãe.');if(!f.sexo)return falta('Falta dizer se é macho ou fêmea.');if(f.quando==='outro'&&!f.dia)return falta('Falta escolher o dia.');
@@ -458,7 +477,7 @@ const A={
   guardaVenda:()=>{
     const f=F.ve,s=contaVenda(f),a=doAnimal(f.animal),antes=animais,nome=a?a.nome:proprio(f.outro),v={id:'n'+prox++,quem:f.quem,animais:[nome],em:HOJE,ent:s.ent,parc:s.parc};
     vendas=[...vendas,v];if(a)animais=animais.filter(x=>x!==a);F.ve=null;
-    feito={tela:'feito',aba:'home',carimbo:'Vendido',titulo:esc(nome),linha:`Para ${esc(v.quem)}, por ${R(s.total)}.`,valor:soma(pessoas().map(x=>x.falta)),botao:bt('Ver esta venda','pessoa',v.quem,'azul',{h:64,f:22}),desfaz:()=>{vendas=vendas.filter(x=>x!==v);animais=antes}};ir({tela:'feito'},true);
+    feito={tela:'feito',aba:'home',carimbo:'Vendido',titulo:esc(nome),linha:`Para ${esc(v.quem)}, por ${R(s.total)}.`,valor:soma(pessoas().map(x=>x.falta)),botao:bt('Ver esta venda','pessoa',v.quem,'azul',{h:64,f:22}),desfaz:()=>{vendas=vendas.filter(x=>x!==v);recibos=recibos.filter(r=>!r.log.some(([p])=>v.parc.includes(p)));animais=antes}};ir({tela:'feito'},true);
   }
 };
 /* escolhas e campos dos formulários: "pasta.campo" */
