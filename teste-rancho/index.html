@@ -24,7 +24,7 @@
 -->
 <style>
 /* marinho: títulos, contornos e botões de escolha; azul (mais vivo): só dinheiro recebido e o botão que leva a ele */
-:root{--marinho:#13264a;--tinta:#0f1626;--azul:#1d5aa8;--ocre:#b96a00;--verm:#a3210b;--luz:#ffcf70;--ceu:#cfe4ff;--fio:#9fadc4}
+:root{--marinho:#13264a;--tinta:#0f1626;--azul:#1d5aa8;--ocre:#b96a00;--verm:#a3210b;--ceu:#cfe4ff;--fio:#9fadc4}
 *{box-sizing:border-box;min-width:0}
 html{color-scheme:only light;-webkit-text-size-adjust:100%}
 body{margin:0;background:#fff;color:var(--tinta);font:400 18px/1.35 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:break-word}
@@ -32,13 +32,13 @@ body{margin:0;background:#fff;color:var(--tinta);font:400 18px/1.35 Inter,system
 @media (min-width:480px){body{background:#dfe5ee}}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-:focus-visible,.dia:focus-within,.foto:focus-within{outline:4px solid var(--luz);outline-offset:2px;box-shadow:0 0 0 2px var(--tinta)}
-h1:focus{outline:none;box-shadow:none}
+:focus-visible,.dia:focus-within,.foto:focus-within{outline:3px solid var(--azul);outline-offset:2px}
+h1:focus{outline:none}
 h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
 h1{font-size:31px;line-height:1.15}h2{font-size:26px;line-height:1.2}
 b{font-weight:700}
-.faixa{padding:8px 20px;background:var(--luz);font-weight:700;font-size:18px;line-height:1.25;text-align:center}
-.faixa.ruim{background:var(--verm);color:#fff}
+.faixa{padding:8px 20px;background:#fff;border-bottom:2px solid var(--fio);font-weight:700;font-size:18px;line-height:1.25;text-align:center}
+.faixa.ruim{border-color:var(--verm);background:var(--verm);color:#fff}
 main{flex:1;display:flex;flex-direction:column;padding:7px 20px 27px}
 main.aba{padding-top:24px}
 header{padding:15px 20px 17px;background:var(--marinho);color:#fff}
@@ -258,7 +258,7 @@ home(){
   const at_=ps.filter(x=>x.nat),atraso=soma(at_.map(x=>x.atraso)),np=m.pagaram.length,nt=np+m.faltam.length,nl=m.faltam.filter(i=>i.k==='atraso').length;
   const barra=(rot,v,mx,a,k,c='')=>`<li><button type="button" class="limpo ${c}"${at(a,k)} style="padding:9px 0 12px"><span style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:23px;line-height:1.2"><b style="flex:1">${rot}</b><b>${R(v)}</b>${ic('seta',22,3)}</span><span class="barra" style="display:block;width:${larg(v,mx)};margin-top:7px${c?';background:var(--verm)':''}"></span></button></li>`;
   return`<header>${linha('Já vendi',R(tot))}<div style="height:7px"></div>${linha('Já recebi',`<span style="color:var(--ceu)">${R(rec)}</span>`)}<div class="risca"></div>${h1('Falta receber',23)}
-<div class="heroi" style="font-size:min(54px,13.7vw);line-height:1.1;color:var(--luz)">${R(fal)}</div>${ate?`<p style="margin-top:3px;font-size:21px">até ${mesAno(ate)}</p>`:''}</header>`
+<div class="heroi" style="font-size:min(54px,13.7vw);line-height:1.1">${R(fal)}</div>${ate?`<p style="margin-top:3px;font-size:21px">até ${mesAno(ate)}</p>`:''}</header>`
   +tela(h2(m.nome,28)+p(`${np} de ${nt} já pagaram`,21,2)
   +`<div role="img" aria-label="${np} pagos, ${nl} com atraso, ${nt-np-nl} por receber" style="display:flex;gap:4px;margin-top:8px">${m.pagaram.map(()=>quadro('pago')).join('')}${m.faltam.map(i=>quadro(i.k==='atraso'?'atraso':'')).join('')}</div>`
   +(at_.length?`<button type="button" class="alerta"${at_.length===1?at('pessoa',at_[0].q):at('ir','devedores')}>${ic('alerta',32,2.4)}<span>${at_.length===1?`${esc(at_[0].q)}: ${at_[0].tat}<br>${R(atraso)}`:`${at_.length} compradores com atraso: ${R(atraso)}`}</span></button>`:'')
