@@ -2,13 +2,18 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#4a2b1c">
-<title>Rancho · Caderneta</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#13264a">
+<title>Rancho</title>
 <meta name="application-name" content="Rancho">
 <meta name="apple-mobile-web-app-title" content="Rancho">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta property="og:title" content="Rancho">
+<meta property="og:image" content="https://gabriel-mottagm.github.io/Fazenda_Sussunga/rancho/icone-512.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-iphone.png">
 <script>
@@ -18,620 +23,712 @@ if(!IOS&&/^http/.test(location.protocol))document.head.insertAdjacentHTML('befor
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap">
+<!--
+  Site do rancho: cavalos, vendas e parcelas. Grava na planilha pelo script do Google (endereço e código chegam pelo link).
+  Sem ligação com a planilha, abre em modo de teste, com vendas e cavalos inventados, e nada fica guardado.
+  Este arquivo é público: nunca escrever aqui nome ou valor de comprador, nem o endereço ou o código do script.
+-->
 <style>
-/* VOICE: ferramenta de trabalho, calma, letra grande, para quem não gosta de celular
-   IDEA: a caderneta do rancho: uma ficha por cavalo e o caderno de quem ainda deve
-   PICTURE: o próprio formulário, com o plantel e o "a receber" grandes no topo
-   COLOUR and TYPE: couro de sela, branco, azul para dinheiro que entra, terra para o que sai; Atkinson Hyperlegible
-   LAYOUT: uma coluna, botões grandes, salvar sempre à vista */
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#12100e);--ink:light-dark(#1d1712,#efe9e4);--mute:light-dark(#66594f,#ad9f94);
---line:light-dark(#e0d8d2,#33291f);--chip:light-dark(#f4efeb,#211b16);--grid:light-dark(#ece5df,#2a221b);
---field:light-dark(#4a2b1c,#3d2519);--onfield:#f7f1ec;
---in:light-dark(#2f6db5,#5b93d6);--onin:light-dark(#ffffff,#0b1626);
---out:light-dark(#b4381f,#e0714f);--onout:light-dark(#ffffff,#1d0c06)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* marinho: títulos, contornos e botões de escolha; azul (mais vivo): só dinheiro recebido e o botão que leva a ele */
+:root{--marinho:#13264a;--tinta:#0f1626;--azul:#1d5aa8;--ocre:#b96a00;--verm:#a3210b;--ceu:#cfe4ff;--fio:#9fadc4}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:560px;margin:0 auto;padding:0 16px}
-button{font:inherit;cursor:pointer;color:inherit}
-:focus-visible{outline:3px solid var(--out);outline-offset:2px}
-.top{background:var(--field);color:var(--onfield);padding:12px 0 14px}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}.bar h1{font-size:17px;margin:0}
-.pill{font-size:14px;border:1px solid rgba(255,255,255,.4);background:none;color:var(--onfield);border-radius:99px;padding:6px 12px;min-height:44px;white-space:nowrap}
-.pill i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#86e09f;margin-right:7px}
-.pill.wait i{background:#ffb35c}.pill.demo i{background:#d9cfc7}.pill.err i{background:#ff7a66}
-.total{display:flex;align-items:baseline;gap:10px;margin:8px 0 8px}
-.total b{font-size:clamp(54px,17vw,76px);line-height:1;font-variant-numeric:tabular-nums}.total span{font-size:19px}
-.grp{display:grid;grid-template-columns:4.8em minmax(0,1fr);gap:12px;align-items:baseline;border-top:1px solid rgba(255,255,255,.25);padding:8px 0 6px}
-.grp .k{font-size:13px;opacity:.8}.split{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px}.split b{font-variant-numeric:tabular-nums}
-.split .bad b{color:#ffc4b2}
-.top.compact{padding-bottom:12px}.top.compact .total b{font-size:34px}.top.compact .grp{display:none}
-.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 12px}
-.act{font-weight:700;font-size:22px;text-align:left;border:0;border-radius:16px;padding:16px;min-height:108px;display:flex;flex-direction:column;justify-content:space-between}
-.act small{font-weight:400;font-size:14px;opacity:.92}
-.act.an{background:var(--field);color:var(--onfield)}.act.in{background:var(--in);color:var(--onin)}.act.out{background:var(--out);color:var(--onout)}
-.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.sec{width:100%;font-size:16px;font-weight:700;min-height:54px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:4px}
-.aviso{display:block;width:100%;text-align:left;background:var(--chip);border:0;border-radius:12px;padding:12px 14px;margin:12px 0 0;font-size:15px;min-height:44px}
-.aviso b{color:var(--out)}
-h2{font-size:21px;margin:26px 0 6px}
-.nota{font-size:14px;color:var(--mute);margin:4px 0}
-.lista{list-style:none;padding:0;margin:0}
-.lista li{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.lista li.r{padding:0}
-.t{flex:1}.t b{display:block}.t>span{display:block;font-size:14px;color:var(--mute)}
-.pend{color:var(--out);font-size:13px;font-weight:700}
-.atr{display:block;color:var(--out);font-weight:700;font-size:14px}
-.row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;padding:12px 0;min-height:60px}
-.chev{color:var(--mute);font-size:26px;line-height:1}
-.del{font-size:14px;background:none;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;color:var(--mute);white-space:nowrap}
-.del.sure{border-color:var(--out);color:var(--out);font-weight:700}
-.vf{font-size:14px;background:none;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px;white-space:nowrap}
-details.cat{margin:18px 0}details.cat summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
-.gt{font-size:15px;margin:22px 0 0;color:var(--mute);font-weight:700}
-.foot{margin:28px 0 40px;text-align:center}.foot button{background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;font-size:15px}
-.back{background:none;border:0;font-size:16px;min-height:44px;padding:0;margin-top:10px;color:var(--mute)}
-.form h2{font-size:30px;line-height:1.1;margin:4px 0 2px}
-.q{margin:20px 0 0}.lbl{display:block;font-weight:700;font-size:16px;margin-bottom:8px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{font-size:17px;min-height:50px;padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:var(--chip)}
-.chip[aria-pressed=true]{background:var(--field);border-color:var(--field);color:var(--onfield);font-weight:700}
-.chip.add{border-style:dashed;background:none;color:var(--mute)}.chip.add[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
-.ev{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ev .chip{min-height:60px;font-weight:700}
-.chips>input{flex-basis:100%}
-.novo{display:flex;gap:8px;width:100%}.novo input{flex:1}
-.novo button{min-height:52px;padding:0 18px;border-radius:12px;border:0;background:var(--field);color:var(--onfield);font-weight:700}
-.step{display:flex;align-items:center;gap:10px}
-.step button{width:58px;height:58px;border-radius:14px;border:2px solid var(--line);background:var(--chip);font-size:30px;line-height:1}
-.step input{width:96px;text-align:center;font-size:28px;font-weight:700}
-input{font:inherit;font-size:18px;min-height:54px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
-.money{position:relative}.money span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:18px}
-.money input{padding-left:48px;font-size:24px;font-weight:700}
-.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.row2 .money input{font-size:20px;padding-left:44px}
-.info{background:var(--chip);border-radius:12px;padding:12px 14px;margin:14px 0 0;font-size:15px}
-.mais{width:100%;min-height:54px;margin-top:14px;border-radius:12px;border:2px dashed var(--line);background:none;color:var(--mute);font-size:17px;font-weight:700}
-.dif{border:2px solid var(--line);border-radius:14px;padding:10px 14px 16px;margin-top:16px}.difh{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:18px}.dif .q{margin-top:10px}
-.info .atrc{color:var(--out)}
-.file{position:relative;display:flex;align-items:center;justify-content:center;min-height:56px;border:2px dashed var(--line);border-radius:12px;color:var(--mute);cursor:pointer;font-weight:700}
-.file input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
-.fotoprev{display:flex;gap:14px;align-items:center}.fotoprev img{width:76px;height:100px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
-.save{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 28%);padding:22px 0 calc(16px + env(safe-area-inset-bottom));margin-top:8px}
-.save button{width:100%;min-height:62px;border-radius:16px;border:0;background:var(--field);color:var(--onfield);font-size:22px;font-weight:700}
-.kv{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}.kv>span:first-child{color:var(--mute)}
-.lnk{background:none;border:0;padding:4px 0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;font:inherit;text-align:left}
-.status{font-weight:700;margin:6px 0 0}
-.btns{display:grid;gap:10px;margin:22px 0 10px}
-.btn{min-height:56px;border-radius:14px;border:0;font-size:18px;font-weight:700;background:var(--field);color:var(--onfield)}
-.btn.lite{background:var(--bg);color:var(--ink);border:2px solid var(--line)}.btn.in{background:var(--in);color:var(--onin)}
-.hero{font-size:clamp(34px,10vw,44px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;margin-top:4px}
-.hero span,.sub{font-size:15px;font-weight:400;color:var(--mute)}
-.stat{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.stat:last-child{border-bottom:0}.stat>span{flex:1;min-width:0}.stat>b{flex:none;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
-.stat small{display:block;color:var(--mute);font-size:14px;font-weight:400}.stat.bad>b{color:var(--out)}
-.parc{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
-.parc b{font-variant-numeric:tabular-nums;white-space:nowrap}.parc small{display:block;color:var(--mute);font-size:14px}
-.tag{font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--chip);white-space:nowrap}
-.tag.paga{color:var(--in)}.tag.atrasada{color:var(--out)}
-.box{border-top:1px solid var(--line);padding:16px 0 6px;margin-top:18px}.box h3{font-size:18px;margin:0}
-.yrs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.leg{display:flex;gap:18px;font-size:14px;color:var(--mute);margin-top:8px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.cols{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;height:180px;margin-top:10px}
-.col{display:flex;flex-direction:column;gap:4px;height:100%;background:none;border:0;padding:2px 0 0;border-radius:6px}
-.col[aria-pressed=true]{background:var(--chip)}
-.col .tr{flex:1;display:flex;align-items:flex-end;gap:2px;padding:0 1px}
-.col i{display:block;flex:1;border-radius:4px 4px 0 0}.col i.in{background:var(--in)}.col i.out{background:var(--out)}
-.col>span{font-size:13px;color:var(--mute);text-align:center}.col .lg{display:none}.col[aria-pressed=true]>span{color:var(--ink);font-weight:700}
-@media(min-width:521px){.col .lg{display:inline}.col .sm{display:none}}
-.brow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:10px 0;font-size:15px}.brow b{font-variant-numeric:tabular-nums;white-space:nowrap}
-.brow .bar{grid-column:1/-1;height:8px;background:var(--grid);border-radius:4px}.brow .bar i{display:block;height:100%;background:var(--out);border-radius:4px}
-.cfg label{display:block;font-weight:700;margin-top:16px}.cfg input{margin-top:6px;font-size:15px}
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
-.ovb{background:var(--bg);border-radius:16px;padding:12px;max-width:520px;width:100%;max-height:94vh;display:flex;flex-direction:column;gap:10px}
-.ovb img{max-width:100%;max-height:74vh;object-fit:contain;border-radius:8px;align-self:center}
-#toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,24px);opacity:0;visibility:hidden;pointer-events:none;background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:14px;font-weight:700;transition:transform .25s,opacity .25s,visibility .25s;width:max-content;max-width:min(92vw,520px);z-index:30;text-align:center}
-#toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}#toast.bad{background:var(--out);color:var(--onout)}
-@media (prefers-reduced-motion:reduce){#toast{transition:none}}
-[hidden]{display:none!important}
+html{color-scheme:only light;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--tinta);font:400 18px/1.35 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:break-word}
+#app{display:flex;flex-direction:column;max-width:430px;min-height:100vh;min-height:100dvh;margin:0 auto;background:#fff;overflow-x:clip}
+#tela{flex:1;display:flex;flex-direction:column}
+@media (min-width:480px){body{background:#dfe5ee}}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible,.dia:focus-within,.foto:focus-within{outline:3px solid var(--azul);outline-offset:2px}
+h1:focus{outline:none}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
+h1{font-size:31px;line-height:1.15}h2{font-size:26px;line-height:1.2}
+b{font-weight:700}
+.faixa{display:block;width:100%;border:0;color:var(--tinta);padding:8px 20px;background:#fff;border-bottom:2px solid var(--fio);font-weight:700;font-size:18px;line-height:1.25;text-align:center}
+.faixa.ruim{min-height:54px;border-color:var(--verm);background:var(--verm);color:#fff}
+main{flex:1;display:flex;flex-direction:column;padding:7px 20px 27px}
+main.aba{padding-top:24px}
+header{padding:15px 20px 17px;background:var(--marinho);color:#fff}
+.risca{height:3px;margin:10px 0 8px;background:#fff}
+.linha{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:20px}
+.linha b{font-size:23px;white-space:nowrap}
+.heroi{font-weight:800;font-variant-numeric:normal;line-height:1.15;letter-spacing:-1px;white-space:nowrap}
+.azulado{color:var(--azul)}.vermelho{color:var(--verm)}
+.btn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;padding:9px 12px;border:3px solid var(--marinho);border-radius:16px;background:#fff;color:var(--tinta);font-size:20px;font-weight:700;line-height:1.2;text-align:center}
+.btn.azul{background:var(--azul);border-color:var(--azul);color:#fff}
+.btn.marinho,.btn[aria-pressed=true]{background:var(--marinho);color:#fff}
+.btn:active{transform:translateY(1px)}
+.op{gap:7px;padding:9px 7px;font-size:21px;min-height:57px}
+.op svg{display:none}.op[aria-pressed=true] svg{display:block}
+.pilha{display:flex;flex-direction:column}.duas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.voltar{display:inline-flex;align-items:center;gap:8px;min-height:57px;padding:0 12px 0 0;border:0;background:none;font-size:20px;font-weight:700}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.passos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 20px}
+.passos span{height:11px;border:3px solid var(--marinho);border-radius:7px}.passos .feito{background:var(--marinho)}
+.q{display:flex;align-items:center;justify-content:center;flex:1 1 0;max-width:28px;aspect-ratio:1;border:3px solid var(--ocre);border-radius:6px;background:#fff}
+.q.pago{background:var(--azul);border-color:var(--azul)}.q.atraso{background:var(--verm);border-color:var(--verm)}
+.q.parte{background:linear-gradient(90deg,var(--azul) 50%,#fff 50%)}
+.q svg{width:72%;height:72%}
+.dez{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;max-width:345px;margin-top:12px}.dez .q{max-width:30px}
+.alerta{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:9px 12px;border:3px solid var(--verm);border-radius:16px;background:#fff;color:var(--verm);font-size:20px;font-weight:700;line-height:1.25;text-align:left}
+.limpo{display:block;width:100%;border:0;background:none;text-align:left}
+.barra{height:16px;border-radius:4px;background:var(--ocre)}
+.cartao{padding:14px;border:3px solid var(--marinho);border-radius:18px}
+.cartao.atraso{border-color:var(--verm)}
+.fio{border-bottom:2px solid var(--fio)}
+.carimbo{flex:none;display:inline-block;padding:3px 9px;border:4px solid var(--azul);border-radius:6px;color:var(--azul);font-size:18px;font-weight:800;line-height:1.1;transform:rotate(-5deg)}
+.carimbo.enorme{padding:12px 36px;border-width:9px;border-radius:24px;font-size:62px;transform:rotate(-7deg)}
+@media (prefers-reduced-motion:no-preference){.carimbo.enorme{animation:bate .22s ease-out}@keyframes bate{from{transform:rotate(-7deg) scale(1.35);opacity:0}}}
+.rot{display:block;margin-bottom:7px;font-size:21px;font-weight:700;line-height:1.2}h2.rot{margin:26px 0 8px}
+.campo{position:relative}
+.campo input{display:block;width:100%;min-height:62px;padding:9px 14px;border:3px solid var(--marinho);border-radius:16px;background:#fff;font-size:23px;font-weight:700;line-height:1.2}
+.campo.rs input{padding-left:58px;font-size:28px}
+.campo.rs::before{content:"R$";position:absolute;left:18px;top:0;bottom:0;display:flex;align-items:center;font-size:21px}
+.dia,.foto{position:relative;overflow:hidden}.dia{overflow:visible}
+.dia input,.foto input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;font-size:18px}
+.dia input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
+.data{justify-content:space-between;padding:9px 14px;font-size:22px;text-align:left}
+.conta{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.conta button{display:flex;align-items:center;justify-content:center;width:72px;min-height:71px;border:3px solid var(--marinho);border-radius:16px;background:#fff}
+.erro{display:flex;align-items:center;gap:10px;margin:0 0 12px;color:var(--verm);font-size:20px;font-weight:700;line-height:1.25}
+.erro:empty{display:none}
+.seguir{margin-top:auto;padding-top:26px}
+.grande{display:flex;align-items:center;gap:17px;width:100%;min-height:108px;padding:14px 19px;border:0;border-radius:20px;background:var(--marinho);color:#fff;text-align:left;font-size:19px;line-height:1.25}
+.grande b{display:block;margin-bottom:2px;font-size:28px;line-height:1.15}.grande.azul{background:var(--azul)}
+nav{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:3px solid var(--marinho);background:#fff;padding-bottom:env(safe-area-inset-bottom)}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;border:0;background:#fff;font-size:18px;font-weight:700;line-height:1.2}
+nav [aria-current]{background:var(--marinho);color:#fff}
+svg{flex:none}
+.linhas{display:block}.foto-grande{display:block;width:100%;margin-top:14px;border:2px solid var(--fio);border-radius:12px}
 </style>
 </head>
 <body>
-<header class="top" id="top"><div class="wrap">
-  <div class="bar"><h1>Caderneta do rancho</h1><button class="pill" id="pill" type="button"><i></i><span>…</span></button></div>
-  <div class="total"><b id="tot">0</b><span>animais no rancho</span></div>
-  <div class="grp"><span class="k">Plantel</span><div class="split" id="plantel"></div></div>
-  <div class="grp"><span class="k">Dinheiro</span><div class="split" id="dinheiro"></div></div>
-</div></header>
-
-<main class="wrap">
-  <section id="v-home">
-    <div class="acts">
-      <button type="button" class="act an" data-go="nasceu">Nasceu<small>potro ou potra</small></button>
-      <button type="button" class="act an" data-go="vendi">Vendi<small>à vista ou parcelado</small></button>
-      <button type="button" class="act in" data-go="recebi">Recebi<small>parcela de uma venda</small></button>
-      <button type="button" class="act out" data-go="gasto">Gasto<small>ração, ferrador, veterinário…</small></button>
-    </div>
-    <div class="row3"><button type="button" class="sec" data-go="animais">Animais</button><button type="button" class="sec" data-go="vendas">A receber</button><button type="button" class="sec" data-go="resumo">Resumo</button></div>
-    <div id="avisos"></div>
-    <h2>Últimos registros</h2>
-    <p class="nota" id="demoNota" hidden>Modo de teste: os dados ficam só neste celular. Os primeiros registros são exemplos.</p>
-    <ul class="lista" id="ultimos"></ul>
-    <div class="foot"><button type="button" data-go="ajustes">Ajustes</button></div>
-  </section>
-
-  <section id="v-nasceu" class="form" hidden><button type="button" class="back" data-go="home">← Voltar</button><h2>Nasceu</h2><div id="b-nasceu"></div><div class="save"><button type="button" data-salvar>Salvar</button></div></section>
-  <section id="v-vendi" class="form" hidden><button type="button" class="back" data-go="home">← Voltar</button><h2>Vendi</h2><div id="b-vendi"></div><div class="save"><button type="button" data-salvar>Salvar venda</button></div></section>
-  <section id="v-recebi" class="form" hidden><button type="button" class="back" data-go="home">← Voltar</button><h2>Recebi</h2><div id="b-recebi"></div><div class="save"><button type="button" data-salvar>Salvar</button></div></section>
-  <section id="v-gasto" class="form" hidden><button type="button" class="back" data-go="home">← Voltar</button><h2>Gasto</h2><div id="b-gasto"></div><div class="save"><button type="button" data-salvar>Salvar</button></div></section>
-  <section id="v-cadastro" class="form" hidden><button type="button" class="back" data-go="home">← Voltar</button><h2 id="t-cadastro">Cadastrar animal</h2><div id="b-cadastro"></div><div class="save"><button type="button" data-salvar>Salvar ficha</button></div></section>
-  <section id="v-morte" class="form" hidden><button type="button" class="back" data-go="home">← Voltar</button><h2>Registrar morte</h2><div id="b-morte"></div><div class="save"><button type="button" data-salvar>Salvar</button></div></section>
-
-  <section id="v-animais" class="form" hidden><button type="button" class="back" data-go="home">← Voltar</button><h2>Animais</h2>
-    <div class="btns"><button type="button" class="btn lite" data-go="cadastro">+ Cadastrar animal que já está no rancho</button></div>
-    <div id="l-animais"></div><div id="l-fora"></div><div style="height:40px"></div></section>
-  <section id="v-ficha" class="form" hidden><button type="button" class="back" data-go="home">← Voltar</button><div id="b-ficha"></div><div style="height:40px"></div></section>
-  <section id="v-vendas" class="form" hidden><button type="button" class="back" data-go="home">← Voltar</button><h2>A receber</h2><div id="b-vendas"></div><div style="height:40px"></div></section>
-  <section id="v-venda" class="form" hidden><button type="button" class="back" data-go="home">← Voltar</button><div id="b-venda"></div><div style="height:40px"></div></section>
-  <section id="v-resumo" class="form" hidden><button type="button" class="back" data-go="home">← Voltar</button><h2>Resumo</h2><div class="yrs" id="r-anos"></div><div id="r-corpo"></div>
-    <p class="nota" style="margin:18px 0 40px">Os números contam só o que foi anotado no app.</p></section>
-
-  <section id="v-ajustes" class="form cfg" hidden>
-    <button type="button" class="back" data-go="home">← Voltar</button>
-    <h2>Ajustes</h2>
-    <p class="nota">Para ligar na planilha, cole o endereço do script e o código. Ao conectar, os dados de teste deste celular são apagados.</p>
-    <label for="cf-api">Endereço do script</label><input id="cf-api" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
-    <label for="cf-token">Código</label><input id="cf-token" type="text" autocomplete="off">
-    <div class="save"><button type="button" id="cf-salvar">Salvar e conectar</button></div>
-    <p class="nota" id="cf-status"></p>
-    <button type="button" class="sec" id="cf-demo">Recomeçar os dados de teste</button>
-  </section>
-</main>
-
-<div id="foto" class="ov" hidden><div class="ovb"><img id="foto-img" alt="Comprovante"><p class="nota" id="foto-msg"></p><button type="button" class="btn lite" id="foto-x">Fechar</button></div></div>
-<div id="toast" role="status" aria-live="polite"></div>
-
+<div id="app"><div id="faixa" role="status"></div><div id="tela"></div></div>
+<noscript>Este site precisa do JavaScript ligado no navegador.</noscript>
 <script>
-{
-const $=s=>document.querySelector(s);
-const PADRAO={gasto:['Ração','Feno/pasto','Ferrador','Veterinário','Remédio/vacina','Doma','Mão de obra','Registro','Frete','Manutenção','Outro'],
-  pelagem:['Alazão','Castanho','Tordilho','Baio','Preto','Pampa','Rosilho','Lobuno']};
-const COLS=['id','criado_em','data','tipo','animal_id','nome','sexo','origem','nascimento','mae','mae_id','pai','pai_id','pelagem','registro',
-  'comprador','valor','entrada','parcelas','valor_parcela','primeiro_vencimento','cronograma','venda_id','categoria','comprovante','obs','cancelado'];
-const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-const MESL=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-const brl=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+'use strict';
+const FOLGA=5;                       // dias depois do vencimento até a parcela virar "atrasada" (boleto de fim de semana cai depois)
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+/* ---------- dinheiro, datas e textos ---------- */
+const r2=x=>Math.round(x*100)/100, soma=l=>r2(l.reduce((t,n)=>t+n,0));
+const milhar=s=>String(s).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const R=n=>{n=r2(n);const i=Math.trunc(n),c=Math.round(Math.abs(n-i)*100);return 'R$\u00a0'+milhar(i)+(c?','+String(c).padStart(2,'0'):'')};
+const num=s=>r2(parseFloat(String(s||'').replace(/\./g,'').replace(',','.'))||0);          // o que a pessoa digita: 1.200,50
+const val=s=>{                                                                                  // o que vem da planilha: 1200.5, "1200,5" ou "1.200"
+  if(typeof s==='number')return s>0?r2(s):0;
+  s=String(s==null?'':s).replace(/[R$\s]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+  const n=Number(s);return isFinite(n)&&n>0?r2(n):0};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const proprio=s=>s.trim().split(/\s+/).map(w=>/^(d[aeo]s?|e)$/.test(w)?w:cap(w)).join(' ');     // "joão pedro" → "João Pedro"
+const chaveDe=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const junta=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' e '+l[l.length-1];
+const iso=(a,m,d)=>`${a}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const pd=s=>s.split('-').map(Number), dia=s=>pd(s)[2], ult=l=>l[l.length-1];
+const mais=(s,k)=>{let[a,m,d]=pd(s);m+=k-1;a+=Math.floor(m/12);m=((m%12)+12)%12+1;return iso(a,m,Math.min(d,new Date(a,m,0).getDate()))};
+const dias=(a,b)=>{const u=s=>{const[x,y,z]=pd(s);return Date.UTC(x,y-1,z)/864e5};return u(b)-u(a)};
+const mesAno=s=>`${MES[pd(s)[1]-1]} de ${pd(s)[0]}`, porExtenso=s=>`${dia(s)} de ${mesAno(s)}`;
+const plural=(n,um,varios)=>n+' '+(n===1?um:varios);
+const eData=s=>/^\d{4}-\d\d-\d\d$/.test(s);
+const hoje=()=>{const d=new Date();return iso(d.getFullYear(),d.getMonth()+1,d.getDate())};
+let HOJE=hoje(),MESHOJE=HOJE.slice(0,7);
+const rotDia=d=>d===HOJE?`Hoje, dia ${dia(d)}`:pd(d)[0]===pd(HOJE)[0]?`Dia ${dia(d)} de ${MES[pd(d)[1]-1]}`:`Dia ${porExtenso(d)}`;
+
+/* ---------- o que fica no celular: a ligação com a planilha, a última cópia dela e a fila do que falta enviar ---------- */
 const K='caderneta_rancho_v1';
-const S={api:'',token:'',regs:[],listas:null,pend:[],erro:''};
-const CTX={id:''},pilhaNav=[{v:'home',id:''}],fotos=new Map(),RS={ano:null,mes:null};
-let voo=null,M=null;
-
-const ler=()=>{try{const o=JSON.parse(localStorage.getItem(K)||'null');if(o)Object.assign(S,o)}catch(e){}};
-const gravar=()=>{try{localStorage.setItem(K,JSON.stringify({api:S.api,token:S.token,regs:S.regs,listas:S.listas,pend:S.pend,link:S.link}))}catch(e){toast('A memória do celular encheu. Conecte à planilha em Ajustes.',true,5000)}};
-const pad2=n=>String(n).padStart(2,'0');
-/* No iPhone, o ícone da tela inicial abre numa memória separada da do Safari: o endereço e o código precisam continuar
-   no link para o ícone já abrir conectado. Nos outros celulares eles saem da barra depois de lidos. */
-const noLink=()=>{if(!IOS)return;try{history.replaceState(history.state,'',location.pathname+(S.api?'?'+new URLSearchParams({api:S.api,token:S.token}):'')+location.hash)}catch(e){}};
-const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())};
+const S={api:'',token:'',regs:[],pend:[],em:'',erro:'',cheio:false};
+let voo=null;
+function ler(){try{const o=JSON.parse(localStorage.getItem(K)||'null');if(o&&o.api)for(const k of['api','token','regs','pend','em'])if(o[k])S[k]=o[k]}catch(e){}}
+function gravar(){try{if(S.api)localStorage.setItem(K,JSON.stringify({api:S.api,token:S.token,regs:S.regs,pend:S.pend,em:S.em}));else localStorage.removeItem(K);S.cheio=false}catch(e){S.cheio=!!S.pend.length}}
 const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const dataBR=d=>{const s=String(d||'');if(/^\d{4}$/.test(s))return s;const p=s.slice(0,10).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0].slice(2):s};
-const cents=x=>Math.round((+x||0)*100),reais=c=>brl.format((c||0)/100),soma=a=>a.reduce((s,x)=>s+x,0);
-const fmtNum=n=>String(Math.round(n*100)/100).replace('.',',');
-function parseValor(s){s=String(s??'').replace(/[R$\s]/g,'');if(!s)return null;
-  if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
-  const n=Number(s);return isFinite(n)&&n>0?n:NaN}
-function reg(o){const r={};for(const c of COLS)r[c]='';return Object.assign(r,{id:novoId(),criado_em:new Date().toISOString(),cancelado:false},o)}
-const R=(...rs)=>rs.map(r=>({acao:'registrar',registro:r}));
-const vivo=r=>!(r.cancelado===true||r.cancelado==='TRUE'||r.cancelado==='true');
-function addMeses(iso,k){const[y,m,d]=String(iso).slice(0,10).split('-').map(Number);if(!y||!m||!d)return'';
-  const t=new Date(y,m-1+k,1),dim=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();return t.getFullYear()+'-'+pad2(t.getMonth()+1)+'-'+pad2(Math.min(d,dim))}
-const fimDoMes=(y,m)=>y+'-'+pad2(m+1)+'-'+pad2(new Date(y,m+1,0).getDate());
-
-/* ---------- estado efetivo (servidor + fila) ---------- */
-function efetivos(){const ap=new Set(),ed=new Map();
-  for(const a of S.pend){if(a.acao==='apagar')ap.add(a.id);else if(a.acao==='editar')ed.set(a.id,{...(ed.get(a.id)||{}),...a.campos})}
-  return S.regs.concat(S.pend.filter(a=>a.acao==='registrar').map(a=>({...a.registro,_pend:true})))
-    .map(x=>{let y=x;if(ed.has(x.id))y={...y,...ed.get(x.id)};if(ap.has(x.id))y={...y,cancelado:true};return y})}
-function listas(){const L={},base=S.listas||{};for(const k in PADRAO)L[k]=(base[k]&&base[k].length?base[k]:PADRAO[k]).slice();
-  for(const a of S.pend)if(a.acao==='nova_opcao'&&L[a.lista]&&!L[a.lista].includes(a.valor))L[a.lista].push(a.valor);return L}
-
-/* ---------- modelo: animais, vendas, parcelas ---------- */
-function modelo(){const regs=efetivos().filter(vivo),animais=new Map(),vendas=[],recs=[],gastos=[],mortes=[];
-  for(const r of regs){if(r.tipo==='animal')animais.set(r.id,{...r,venda:null,morte:null,filhos:[]});
-    else if(r.tipo==='venda')vendas.push({...r,recs:[]});else if(r.tipo==='recebimento')recs.push({...r});
-    else if(r.tipo==='gasto')gastos.push(r);else if(r.tipo==='morte')mortes.push(r)}
-  const vm=new Map(vendas.map(v=>[v.id,v]));
-  for(const v of vendas){const a=animais.get(v.animal_id)||null;v.animal=a;if(a&&(!a.venda||String(v.data)>String(a.venda.data)))a.venda=v}
-  for(const m of mortes){const a=animais.get(m.animal_id);if(a)a.morte=m}
-  const recsOk=[];for(const r of recs){const v=vm.get(r.venda_id);if(v){v.recs.push(r);r.venda=v;recsOk.push(r)}}
-  for(const a of animais.values())for(const p of[a.mae_id,a.pai_id]){const x=p&&animais.get(p);if(x&&x!==a)x.filhos.push(a)}
-  for(const v of vendas)Object.assign(v,situacao(v));
-  return{regs,animais,vendas,recs:recsOk,gastos}}
-/* Parcelas de uma venda: [{d:'AAAA-MM-DD',c:centavos}]. Normalmente todo mês no mesmo dia, a partir de
-   primeiro_vencimento. Se a coluna "cronograma" estiver preenchida (ex.: 2026-10-01=2500;2027-12-01=7500),
-   vale o calendário dela: serve para contratos com datas ou valores diferentes. */
-function cronoDe(v){const out=[];
-  for(const p of String(v.cronograma||'').split(/[;\n]+/)){const m=/^\s*(\d{4}-\d{2}-\d{2})\s*=\s*(.+?)\s*$/.exec(p);const val=m&&parseValor(m[2]);if(val>0)out.push({d:m[1],c:cents(val)})}
-  if(out.length)return out.sort((a,b)=>a.d.localeCompare(b.d));
-  const n=+v.parcelas||0,vp=cents(v.valor_parcela);
-  return Array.from({length:n},(_,k)=>({d:v.primeiro_vencimento?addMeses(v.primeiro_vencimento,k):'',c:vp}))}
-/* "40× R$ 200,00" ou, se os valores mudam, "5× R$ 2.500,00 + 1× R$ 7.500,00" */
-function resumoParcelas(P){const g=[];for(const p of P){const u=g[g.length-1];if(u&&u.c===p.c)u.n++;else g.push({c:p.c,n:1})}
-  return g.length>3?P.length+' parcelas de valores diferentes':g.map(x=>x.n+'× '+reais(x.c)).join(' + ')}
-function situacao(v,ref=hoje()){const total=cents(v.valor),ent=cents(v.entrada),P=cronoDe(v),n=P.length;
-  const pago=soma(v.recs.map(r=>cents(r.valor))),falta=Math.max(0,total-pago);
-  let resto=Math.max(0,pago-ent),pagas=0;for(const p of P){if(p.c>0&&resto>=p.c){resto-=p.c;pagas++}else break}
-  let vencidas=0,devido=ent;for(const p of P)if(p.d&&p.d<ref){vencidas++;devido+=p.c}
-  const atrasado=falta?Math.max(0,Math.min(falta,devido-pago)):0,px=pagas<n?P[pagas]:null;
-  /* adiantado: pedaço já pago da próxima parcela; proxFalta: o que ainda falta dela */
-  return{total,pago,falta,pagas,n,ent,atrasado,nAtras:atrasado?Math.max(1,vencidas-pagas):0,prox:px?px.d:'',proxC:px?px.c:0,adiantado:px?resto:0,proxFalta:px?Math.min(falta,px.c-resto):0,quitada:falta===0,P,parcelado:n>0}}
-const noRancho=a=>!a.venda&&!a.morte;
-function idadeM(a,ref=hoje()){const n=String(a.nascimento||'');
-  if(/^\d{4}-\d{2}-\d{2}/.test(n)){const[y,m,d]=n.slice(0,10).split('-').map(Number),[Y,Mo,D]=ref.split('-').map(Number);let k=(Y-y)*12+(Mo-m);if(D<d)k--;return Math.max(0,k)}
-  if(/^\d{4}$/.test(n))return Math.max(0,(+ref.slice(0,4)-+n)*12);return null}
-function idadeTxt(a){const m=idadeM(a);if(m===null)return'idade ?';const an=Math.floor(m/12),me=m%12,A=x=>x+(x===1?' ano':' anos'),Me=x=>x+(x===1?' mês':' meses');
-  if(/^\d{4}$/.test(String(a.nascimento)))return'≈ '+A(an);if(an===0)return Me(me);if(an<3&&me)return A(an)+' e '+Me(me);return A(an)}
-function classe(a){const m=idadeM(a),jovem=m!==null&&m<36;return a.sexo==='Fêmea'?(jovem?'Potra':'Égua'):(jovem?'Potro':'Cavalo')}
-function nomeDe(a,n=0){if(!a)return'animal';if(a.nome)return a.nome;const mae=a.mae_id&&M&&M.animais.get(a.mae_id),nm=mae&&n<3?nomeDe(mae,n+1):a.mae;
-  return(a.sexo==='Fêmea'?'Potra':'Potro')+(nm?' da '+nm:'')}
-const ORD={'Égua':0,'Cavalo':1,'Potra':2,'Potro':3};
-const porClasse=(a,b)=>ORD[classe(a)]-ORD[classe(b)]||nomeDe(a).localeCompare(nomeDe(b),'pt');
-const animaisNo=()=>[...M.animais.values()].filter(noRancho).sort(porClasse);
-const nomeVenda=v=>v.animal?nomeDe(v.animal):(v.nome||'animal');
-const maeNome=a=>{const x=a.mae_id&&M.animais.get(a.mae_id);return x?nomeDe(x):a.mae},paiNome=a=>{const x=a.pai_id&&M.animais.get(a.pai_id);return x?nomeDe(x):a.pai};
-
-/* ---------- sincronização ---------- */
-function aplicarLocal(acoes){if(!S.listas)S.listas=listas();
-  for(const a of acoes){if(a.acao==='registrar')S.regs.push(a.registro);
-    else if(a.acao==='apagar'){const r=S.regs.find(x=>x.id===a.id);if(r)r.cancelado=true}
-    else if(a.acao==='editar'){const r=S.regs.find(x=>x.id===a.id);if(r)Object.assign(r,a.campos)}
-    else if(a.acao==='nova_opcao'){const l=S.listas[a.lista]=S.listas[a.lista]||[];if(!l.includes(a.valor))l.push(a.valor)}}}
+const reg=o=>({id:novoId(),criado_em:new Date().toISOString(),data:HOJE,cancelado:false,...o});
+/* Uma anotação pode virar mais de uma linha (pagamento de dois contratos, venda com entrada): os ids começam iguais, até o "~". */
+const base=id=>String(id).split('~')[0];
+const vale=r=>!(r.cancelado===true||/^true$/i.test(r.cancelado));
+function efetivos(){          // a planilha mais o que ainda está na fila
+  const ap=new Set(),ed=new Map();for(const a of S.pend){if(a.acao==='apagar')ap.add(a.id);else if(a.acao==='editar')ed.set(a.id,{...(ed.get(a.id)||{}),...a.campos})}
+  const tem=new Set(S.regs.map(r=>r.id));
+  return S.regs.concat(S.pend.filter(a=>a.acao==='registrar'&&!tem.has(a.registro.id)).map(a=>a.registro)).filter(r=>!ap.has(r.id)).map(r=>ed.has(r.id)?{...r,...ed.get(r.id)}:r).filter(vale);
+}
 function enfileirar(acoes){
-  if(!S.api)aplicarLocal(acoes);
+  if(!S.api)for(const a of acoes){          // modo de teste: só na memória
+    if(a.acao==='registrar')S.regs.push(a.registro);else{const r=S.regs.find(x=>x.id===a.id);if(r)Object.assign(r,a.acao==='apagar'?{cancelado:true}:a.campos)}}
   else for(const a of acoes){
-    if(a.acao==='apagar'){const i=S.pend.findIndex(p=>p.acao==='registrar'&&p.registro.id===a.id);
-      if(i>=0&&!(voo&&voo.includes(S.pend[i]))){S.pend.splice(i,1);continue}}
+    if(a.acao==='apagar'){const i=S.pend.findIndex(q=>q.acao==='registrar'&&q.registro.id===a.id);if(i>=0&&!(voo&&voo.includes(S.pend[i]))){S.pend.splice(i,1);continue}}
     S.pend.push(a)}
-  gravar();render();enviar()}
+  gravar();monta();enviar();
+}
+const registra=(...rs)=>enfileirar(rs.map(r=>({acao:'registrar',registro:r})));
 const urlApi=extra=>S.api+(S.api.includes('?')?'&':'?')+'token='+encodeURIComponent(S.token)+(extra||'');
-async function enviar(){if(!S.api||voo||!S.pend.length)return;voo=S.pend.slice();render();
-  try{const r=await fetch(S.api,{method:'POST',body:JSON.stringify({token:S.token,acoes:voo})});const j=await r.json();
-    if(!j.ok)throw new Error(j.erro||'erro no servidor');
-    S.pend=S.pend.filter(a=>!voo.includes(a));S.regs=j.registros||[];S.listas=j.listas||S.listas;S.erro=''}
-  catch(e){S.erro=e instanceof TypeError?'rede':String(e.message||e)}
-  finally{voo=null;gravar();render();if(S.pend.length&&!S.erro)enviar()}}
-async function baixar(){if(!S.api||voo)return;
-  try{const r=await fetch(urlApi());const j=await r.json();if(!j.ok)throw new Error(j.erro||'erro no servidor');
-    S.regs=j.registros||[];S.listas=j.listas||S.listas;S.erro=''}
-  catch(e){S.erro=e instanceof TypeError?'rede':String(e.message||e)}
-  gravar();render()}
-const sync=()=>S.pend.length?enviar():baixar();
+const falhou=e=>{S.erro=e instanceof TypeError?'rede':e instanceof SyntaxError?'o script deu erro':String(e.message||e)};
+function recebe(j){if(!j.ok)throw new Error(j.erro||'erro no servidor');S.regs=j.registros||[];S.erro='';S.em=new Date().toISOString()}
+async function enviar(){
+  if(!S.api||voo||!S.pend.length)return;const api=S.api;voo=S.pend.slice();
+  try{const r=await fetch(S.api,{method:'POST',body:JSON.stringify({token:S.token,acoes:voo})}),j=await r.json();if(api!==S.api)return;if(j.ok)S.pend=S.pend.filter(a=>!voo.includes(a));recebe(j)}
+  catch(e){falhou(e)}finally{voo=null;gravar();chegou();if(S.pend.length&&!S.erro)enviar()}
+}
+async function baixar(){
+  if(!S.api||voo)return;const api=S.api;
+  try{const r=await fetch(urlApi()),j=await r.json();if(api!==S.api||voo)return;recebe(j)}catch(e){falhou(e)}
+  gravar();chegou();
+}
+const sincroniza=()=>S.pend.length?enviar():baixar();
 
-/* ---------- comprovantes ---------- */
-function lerImagem(file){return new Promise((ok,falha)=>{const url=URL.createObjectURL(file),img=new Image();
-  img.onload=()=>{try{const k=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
-    c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));
-    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.72))}
-    catch(e){falha(e)}finally{URL.revokeObjectURL(url)}};
-  img.onerror=()=>{URL.revokeObjectURL(url);falha(new Error('imagem'))};img.src=url})}
-async function verFoto(id){const r=efetivos().find(x=>x.id===id);if(!r)return;const img=$('#foto-img'),msg=$('#foto-msg');
-  $('#foto').hidden=false;img.hidden=true;img.removeAttribute('src');msg.textContent='Carregando…';
+/* ---------- das linhas da planilha para cavalos, vendas, parcelas e recebimentos ---------- */
+let linhas=[],TODOS=new Map(),animais=[],vendas=[],recibos=[],PES=[];
+const ANTIGO=/^(imp|ex)-/;            // o que já estava pago antes do site: um recebimento só por venda, com a data da importação
+const SEGUNDO=/^(carlos|henrique|eduardo|paulo|ant[oô]nio|augusto|felipe|fernando|lui[sz]|jos[eé]|maria|clara|paula|cristina|beatriz|pedro|roberto|c[eé]sar|vi[c]?tor|gabriel|miguel|francisco|alberto|aparecida|helena|l[uú]cia|guilherme|marcos|m[aá]rio)$/i;
+const INTEIRO=/^(haras|fazenda|s[ií]tio|rancho|est[aâ]ncia|agropecu[aá]ria|leil[oõ]es|dona|seu|dr|dra|sr|sra|tio|tia|z[eé])\.?$/i;
+function curtos(nomes){               // "Fulano da Silva Souza" aparece como "Fulano"; se houver dois, "Fulano Souza"
+  const pal=n=>n.trim().split(/\s+/),um=n=>{const w=pal(n);return INTEIRO.test(w[0])?n:w[1]&&SEGUNDO.test(w[1])?w[0]+' '+w[1]:w[0]},c={};
+  for(const n of nomes){const k=chaveDe(um(n));c[k]=(c[k]||0)+1}
+  return new Map(nomes.map(n=>{const w=pal(n);return[chaveDe(n),c[chaveDe(um(n))]>1&&w.length>1?w[0]+' '+ult(w):um(n)]}));
+}
+const semNome=s=>/^f[eê]mea\s*,? nome a escolher/i.test(s)?'fêmea sem nome':/^macho\s*,? nome a escolher/i.test(s)?'macho sem nome':/^(potro macho|potra f[eê]mea|macho|f[eê]mea|animal)$/i.test(s)?s.toLowerCase():s;
+/* Parcelas: a coluna "cronograma" (AAAA-MM-DD=valor;...) manda; sem ela, todo mês no mesmo dia a partir de primeiro_vencimento. */
+function parcelasDe(r){
+  const out=[];for(const t of String(r.cronograma||'').split(/[;\n]+/)){const m=/^\s*(\d{4}-\d\d-\d\d)\s*=\s*(.+?)\s*$/.exec(t),v=m&&val(m[2]);if(v)out.push({d:m[1],v,p:0})}
+  if(out.length)return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+  const n=Math.min(600,Math.round(val(r.parcelas))),v=val(r.valor_parcela),d=String(r.primeiro_vencimento||'').slice(0,10);
+  return n&&v&&eData(d)?Array.from({length:n},(_,k)=>({d:mais(d,k),v,p:0})):[];
+}
+const aberto=x=>r2(x.v-x.p), pagaT=x=>aberto(x)<=0, atrasada=x=>!pagaT(x)&&dias(x.d,HOJE)>FOLGA;
+function monta(){
+  HOJE=hoje();MESHOJE=HOJE.slice(0,7);linhas=efetivos();const de=t=>linhas.filter(r=>r.tipo===t);
+  /* cavalos */
+  TODOS=new Map(de('animal').map(r=>{const n=String(r.nascimento||'').slice(0,10);return[r.id,{id:r.id,real:String(r.nome||'').trim(),nome:'',sexo:/^f/i.test(r.sexo)?'f':/^m/i.test(r.sexo)?'m':'',nasc:/^\d{4}(-\d\d-\d\d)?$/.test(n)?n:'',
+    mae:String(r.mae||''),mae_id:r.mae_id||'',pai:String(r.pai||''),pai_id:r.pai_id||'',cor:String(r.pelagem||''),compra:r.origem==='comprou'?val(r.valor):0,vezes:val(r.parcelas),tipo:String(r.categoria||''),data:String(r.data||'').slice(0,10),filhos:0}]}));
+  const batiza=(a,n)=>{if(a.nome)return a.nome;const m=TODOS.get(a.mae_id),mae=m&&m!==a&&n<4?batiza(m,n+1):a.mae;if(m)a.mae=mae;
+    return a.nome=a.real||(ePotro(a)?(a.sexo==='f'?'Potra':'Potro'):a.sexo==='f'?'Égua':'Cavalo')+(mae?' da '+mae:' sem nome')};
+  for(const a of TODOS.values())batiza(a,0);
+  for(const a of TODOS.values()){const m=TODOS.get(a.mae_id),q=TODOS.get(a.pai_id);if(m){a.mae=m.nome;m.filhos++}if(q){a.pai=q.nome;q.filhos++}}
+  for(const r of de('morte')){const a=TODOS.get(r.animal_id);if(a)a.morto=true}
+  /* vendas, com as parcelas ainda vazias */
+  vendas=de('venda').map(r=>{
+    const a=TODOS.get(r.animal_id);if(a)a.vendido=true;const total=val(r.valor),ent=val(r.entrada),em=eData(String(r.data||'').slice(0,10))?String(r.data).slice(0,10):HOJE;let parc=parcelasDe(r);
+    if(!parc.length&&total>ent)parc=[{d:em,v:r2(total-ent),p:0}];
+    return{id:r.id,todo:String(r.comprador||'Sem nome').trim(),chave:chaveDe(r.comprador||'Sem nome'),animais:a?[a.nome]:(String(r.nome||'')||'animal').split(/\s+\+\s+/).map(semNome),em,ent:0,entrada:ent?{d:em,v:ent,p:0,ent:true}:null,parc};
+  }).filter(v=>v.parc.length||v.entrada);
+  animais=[...TODOS.values()].filter(a=>!a.vendido&&!a.morto);
+  /* recebimentos: primeiro os que dizem qual parcela pagaram; depois os outros, da parcela mais antiga em aberto para a mais nova */
+  const porVenda=new Map(vendas.map(v=>[v.id,v])),grupos=new Map(),ord=[...de('recebimento')].filter(r=>porVenda.has(r.venda_id)&&val(r.valor)).sort((a,b)=>(a.data+a.criado_em)<(b.data+b.criado_em)?-1:1);
+  const resto=new Map(),log=new Map(ord.map(r=>[r,[]])),poe=(r,v,x,q)=>{const k=Math.min(q,aberto(x));if(k>0){x.p=r2(x.p+k);log.get(r).push([x,k,v])}return Math.max(0,r2(q-k))};
+  for(const r of ord){
+    const v=porVenda.get(r.venda_id);let falta=val(r.valor);
+    for(const t of String(r.parcelas_pagas||'').split(';')){const m=/^\s*(entrada|\d{4}-\d\d-\d\d)\s*=\s*(.+?)\s*$/.exec(t);if(!m)continue;let q=Math.min(falta,val(m[2]));
+      for(const x of m[1]==='entrada'?[v.entrada].filter(Boolean):v.parc.filter(x=>x.d===m[1])){const s=poe(r,v,x,q);falta=r2(falta-(q-s));q=s}}
+    resto.set(r,falta);
+  }
+  for(const r of ord){const v=porVenda.get(r.venda_id);let q=resto.get(r);for(const x of[v.entrada,...v.parc])if(x&&q>0)q=poe(r,v,x,q)}
+  for(const v of vendas){if(v.entrada&&pagaT(v.entrada))v.ent=v.entrada.v;else if(v.entrada)v.parc.unshift(v.entrada)}
+  for(const r of ord){
+    if(/~e$/.test(r.id))continue;const id=base(r.id),v=porVenda.get(r.venda_id);let g=grupos.get(id);
+    if(!g)grupos.set(id,g={id,chave:v.chave,valor:0,dia:String(r.data||'').slice(0,10),fotos:[],log:[],antigo:ANTIGO.test(id)});
+    g.valor=r2(g.valor+val(r.valor));g.log.push(...log.get(r));if(r.comprovante||r.comprovante_dados)g.fotos.push(r.id);
+  }
+  recibos=[...grupos.values()];
+  /* compradores: um por pessoa, com todos os contratos dela */
+  const nomes=new Map();for(const v of vendas)if(!nomes.has(v.chave))nomes.set(v.chave,v.todo);const cur=curtos([...nomes.values()]);
+  for(const g of recibos)g.nome=cur.get(g.chave);
+  PES=[...nomes].map(([q,todo])=>{
+    const vs=vendas.filter(v=>v.chave===q),ab=refs(x=>x.v.chave===q&&!pagaT(x.p)),at=ab.filter(x=>atrasada(x.p)),datas=ab.map(x=>x.p.d).sort();for(const v of vs)v.nome=cur.get(q);
+    return{q,nome:cur.get(q),todo,vs,total:soma(vs.map(totalV)),rec:soma(vs.map(recebV)),falta:soma(ab.map(x=>aberto(x.p))),ate:ult(datas),atraso:soma(at.map(x=>aberto(x.p))),nat:at.length,tat:at.length?emAtraso(at):'',desde:at.map(x=>x.p.d).sort()[0]};
+  });
+}
+const meses=a=>{if(a.nasc.length<10)return null;const[y,m,d]=pd(a.nasc),[Y,M,D]=pd(HOJE);return Math.max(0,(Y-y)*12+M-m-(D<d?1:0))};
+const anosDe=a=>!a.nasc?null:a.nasc.length<10?Math.max(0,pd(HOJE)[0]-+a.nasc):Math.floor(meses(a)/12);
+const ePotro=a=>{const n=anosDe(a);return n==null?/^potr/i.test(a.tipo)&&!(eData(a.data)&&dias(a.data,HOJE)>1095):n<3};
+function idade(a){
+  if(!a.nasc)return'Idade: não sei';
+  const m=meses(a);if(m==null)return anosDe(a)?plural(anosDe(a),'ano','anos'):'Nasceu este ano';
+  if(m>=12)return plural(Math.floor(m/12),'ano','anos');if(m>=1)return plural(m,'mês','meses');
+  const d=dias(a.nasc,HOJE);return d<=0?'Nasceu hoje':plural(d,'dia','dias');
+}
+const doAnimal=id=>animais.find(a=>a.id===id);
+const artigo=a=>a&&a.sexo?(a.sexo==='f'?'a ':'o '):'';
+
+/* ---------- contas ---------- */
+const totalV=v=>r2(v.ent+soma(v.parc.map(x=>x.v))), recebV=v=>r2(v.ent+soma(v.parc.map(x=>x.p))), nomeV=v=>cap(junta(v.animais));
+const refs=(f=()=>true)=>vendas.flatMap(v=>v.parc.map(x=>({v,p:x}))).filter(f);
+const nomesDe=rs=>cap(junta([...new Set(rs.map(x=>x.v))].flatMap(v=>v.animais)));
+/* Atraso em meses, não em parcelas: quem comprou dois animais atrasa duas parcelas por mês, e contar parcelas fazia o atraso parecer o dobro. */
+function emAtraso(rs){
+  const m=new Set(rs.map(x=>x.p.d.slice(0,7))).size,n=[...new Set(rs.map(x=>x.v))].reduce((t,v)=>t+v.animais.length,0);
+  return plural(m,'mês atrasado','meses atrasados')+(n>1?`, ${n}\u00a0animais`:'');
+}
+const qualParcela=(v,x)=>{const l=v.parc.filter(y=>!y.ent);return x.ent?`Entrada de ${junta(v.animais)}`:l.length>1?`${nomeV(v)}, parcela ${l.indexOf(x)+1} de ${l.length}`:nomeV(v)};
+function detalhe(l){                  // l: [[parcela, quanto, venda]]
+  if(l.length===1)return qualParcela(l[0][2],l[0][0]);
+  if(l.length<=3)return`${l.length} parcelas: `+junta(l.map(([,k,v])=>`${R(k)} (${junta(v.animais)})`));
+  const ds=l.map(([x])=>x.d).sort();const a=ds[0],z=ult(ds);return`${l.length} parcelas, de ${a.slice(0,4)===z.slice(0,4)?MES[pd(a)[1]-1]:mesAno(a)} a ${mesAno(z)}`;
+}
+function quando(rs,ym){               // rs: parcelas da mesma pessoa que vencem no mesmo dia
+  const d=rs[0].p.d,n=rs.length,t=d===HOJE?(n>1?'vencem hoje':'vence hoje'):`${d<HOJE?(n>1?'venceram':'venceu'):n>1?'vencem':'vence'} dia ${dia(d)}${d.slice(0,7)===ym?'':' de '+MES[pd(d)[1]-1]}`;
+  return n>1?`${n} parcelas, ${t}`:cap(t);
+}
+/* O mês: o que vence nele; no mês atual entram também os atrasados e o que venceu no fim do mês passado e ainda está na folga.
+   Um cartão por pessoa e por dia de vencimento: quem paga no dia 1 e no dia 15 paga em duas vezes. */
+const PESO={pago:0,atraso:1,'':2};
+function doMes(ym){
+  const atual=ym===MESHOJE,faltam=[],pagaram=[],gente=[];let atraso=0,falta=0,entrou=0;const mesDe=d=>d.slice(0,7);
+  for(const p of PES){
+    const meus=refs(x=>x.v.chave===p.q),noMes=meus.filter(x=>mesDe(x.p.d)===ym),late=atual?meus.filter(x=>atrasada(x.p)):[],ab=meus.filter(x=>!pagaT(x.p)&&!late.includes(x)&&(mesDe(x.p.d)===ym||atual&&mesDe(x.p.d)<ym));
+    /* já entrou: parcelas deste mês que estão pagas, entradas de vendas do mês e parcelas velhas pagas agora */
+    const velhas=soma(recibos.filter(r=>r.chave===p.q&&!r.antigo&&mesDe(r.dia)===ym).flatMap(r=>r.log).filter(([x])=>mesDe(x.d)<ym).map(([,k])=>k));
+    const inteiras=r2(soma(p.vs.filter(v=>mesDe(v.em)===ym).map(v=>v.ent))+soma(noMes.filter(x=>pagaT(x.p)).map(x=>x.p.p))+velhas);entrou=r2(entrou+inteiras+soma(noMes.filter(x=>!pagaT(x.p)).map(x=>x.p.p)));
+    const cartao=(k,rs,o)=>{const v=soma(rs.map(x=>aberto(x.p)));faltam.push({k,q:p.q,nome:p.nome,rs,v,an:nomesDe(rs),...o});return v};
+    if(late.length)atraso=r2(atraso+cartao('atraso',late,{quando:emAtraso(late)+', desde '+mesAno(late.map(x=>x.p.d).sort()[0]),det:emAtraso(late),ord:'0'}));
+    for(const d of[...new Set(ab.map(x=>x.p.d))]){const rs=ab.filter(x=>x.p.d===d);falta=r2(falta+cartao(d,rs,{venc:d<=HOJE,quando:quando(rs,ym),parte:soma(rs.map(x=>x.p.p)),det:detalhe(rs.map(x=>[x.p,aberto(x.p),x.v])),ord:d}))}
+    if(inteiras>0)pagaram.push({q:p.q,nome:p.nome,v:inteiras});
+    if(late.length||ab.length)gente.push(late.length?'atraso':'');else if(inteiras>0)gente.unshift('pago');
+  }
+  faltam.sort((a,b)=>a.ord<b.ord?-1:a.ord>b.ord?1:0);
+  return{ym,nome:cap(MES[pd(ym+'-01')[1]-1]),faltam,pagaram,atraso,falta,entrou,gente:gente.sort((a,b)=>PESO[a]-PESO[b])};
+}
+const mesQueEntra=x=>x.d.slice(0,7)<MESHOJE?MESHOJE:x.d.slice(0,7);
+function porAno(){
+  const o={};for(const x of refs(x=>!pagaT(x.p)&&!atrasada(x.p))){const[a,m]=pd(mesQueEntra(x.p));(o[a]=o[a]||Array(12).fill(0))[m-1]+=aberto(x.p)}
+  return Object.keys(o).sort().map(a=>({a:+a,m:o[a].map(r2),v:soma(o[a])}));
+}
+const larg=(v,mx)=>v>0?Math.max(3,Math.round(v/mx*100))+'%':'0%';
+/* O dinheiro entra nas parcelas do cartão; o que passar abate as outras em aberto da mesma pessoa, da mais antiga para a mais nova. */
+function reparte(q,rs,valor){
+  let r=valor;const log=[],por=x=>{if(log.some(l=>l.x===x.p))return;const k=Math.min(r,aberto(x.p));if(k>0){log.push({x:x.p,v:x.v,k});r=r2(r-k)}},ordem=l=>[...l].sort((a,b)=>a.p.d<b.p.d?-1:a.p.d>b.p.d?1:0);
+  ordem(rs).forEach(por);ordem(refs(x=>x.v.chave===q&&!pagaT(x.p))).forEach(por);return log;
+}
+const oRecibo=id=>recibos.find(r=>r.id===id);
+const recibosDe=(q,ym)=>recibos.filter(r=>r.chave===q&&(!ym||r.log.some(([x])=>x.d.slice(0,7)===ym||!r.antigo&&r.dia.slice(0,7)===ym&&x.d.slice(0,7)<ym))).sort((a,b)=>a.dia<b.dia?1:a.dia>b.dia?-1:0);
+
+/* ---------- o que já foi anotado pelo site, para poder desfazer depois ---------- */
+function notas(){
+  const g=new Map();for(const r of linhas){if(/^(imp-|ex-|lin-|linha\d)/.test(r.id)||!['animal','venda','recebimento','morte'].includes(r.tipo))continue;const b=base(r.id);(g.get(b)||g.set(b,[]).get(b)).push(r)}
+  return[...g].map(([id,rs])=>{
+    const r=rs.find(x=>x.tipo!=='recebimento')||rs[0],a=TODOS.get(r.animal_id||r.id),o={id,tipo:r.tipo,dia:String(r.data||'').slice(0,10),em:String(r.criado_em||''),avisos:'',fotos:rs.filter(x=>x.comprovante||x.comprovante_dados).map(x=>x.id)};
+    if(r.tipo==='recebimento'){const c=oRecibo(id);if(!c)return null;return{...o,tit:`Recebi ${R(c.valor)}`,sub:c.nome,det:detalhe(c.log)}}
+    if(r.tipo==='venda'){const v=vendas.find(x=>x.id===r.id);if(!v)return null;const n=recibos.filter(c=>c.log.some(l=>l[2]===v)).length;
+      return{...o,tit:`Vendi ${junta(v.animais)}`,sub:`${v.nome}, ${R(totalV(v))}`,det:`Para ${v.todo}, por ${R(totalV(v))}`,avisos:n?`Desfazer apaga também ${plural(n,'pagamento','pagamentos')} desta venda.`:''}}
+    if(!a)return null;
+    if(r.tipo==='morte')return{...o,tit:`${a.nome} morreu`,sub:'',det:'Saiu da lista dos seus cavalos.'};
+    return{...o,tit:`${r.origem==='nasceu'?'Nasceu':r.origem==='comprou'?'Comprei':'Cadastrei'} ${a.nome}`,sub:a.compra?R(a.compra):'',det:r.origem==='nasceu'?(a.mae?'Mãe: '+a.mae:'Mãe: não sei'):a.compra?`Por ${R(a.compra)}${a.vezes?`, em ${plural(a.vezes,'parcela','parcelas')}`:''}`:'Cavalo que você já tinha'};
+  }).filter(Boolean).sort((x,y)=>x.em<y.em?1:x.em>y.em?-1:0);
+}
+function tira(id){                    // devolve '' se desfez, ou o motivo por que não dá
+  const rs=linhas.filter(r=>base(r.id)===id),ids=new Set(rs.map(r=>r.id));if(!rs.length)return'';
+  for(const r of rs){
+    if(r.tipo==='animal'){const a=TODOS.get(r.id);if(a.vendido)return`${a.nome} já foi vendido. Desfaça a venda antes.`;if(a.morto)return`${a.nome} está anotado como morto. Desfaça isso antes.`;if(a.filhos)return`${a.nome} tem filhos anotados. Desfaça os nascimentos antes.`}
+    if(r.tipo==='venda')for(const x of linhas)if(x.tipo==='recebimento'&&x.venda_id===r.id)ids.add(x.id)}
+  enfileirar([...ids].map(i=>({acao:'apagar',id:i})));return'';
+}
+
+/* ---------- peças das telas ---------- */
+const T={voltar:'<path d="M11 5l-7 7 7 7M4.5 12H20"/>',seta:'<path d="M9 5l7 7-7 7"/>',certo:'<path d="M4.5 12.8l5 5L19.5 7"/>',mais:'<path d="M12 4.5v15M4.5 12h15"/>',menos:'<path d="M4.5 12h15"/>',lapis:'<path d="M4 20l1.2-4.8L16.4 4a2.1 2.1 0 0 1 3 0l.6.6a2.1 2.1 0 0 1 0 3L8.8 18.8zM14.3 6.2l3.5 3.5"/>',nota:'<rect x="2" y="6" width="20" height="12.5" rx="2"/><circle cx="12" cy="12.2" r="2.8"/><path d="M5.6 9.4v.1M18.4 15v.1"/>',foto:'<path d="M3 9a2 2 0 0 1 2-2h2.4L9 4.5h6L16.6 7H19a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/>',dia:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2.5v5M16 2.5v5"/>',etiqueta:'<path d="M3 11.6V4.5A1.5 1.5 0 0 1 4.5 3h7.1a2 2 0 0 1 1.4.6l7.6 7.6a2 2 0 0 1 0 2.8l-6.6 6.6a2 2 0 0 1-2.8 0L3.6 13a2 2 0 0 1-.6-1.4z"/><circle cx="8" cy="8" r="1.2"/>',carrinho:'<path d="M2.5 4h2.8l2.4 11h10.4l2.4-8H6"/><circle cx="9.2" cy="19.2" r="1.3"/><circle cx="17" cy="19.2" r="1.3"/>',alerta:'<path d="M12 3.4L22 20.6H2zM12 10v4.6M12 17.4v.1"/>',excl:'<path d="M12 4.5v9.5M12 19.4v.1"/>'};
+const ic=(n,t=24,e=2.8)=>n==='cavalo'?`<svg aria-hidden="true" width="${t}" height="${t}" viewBox="96 78 336 350" fill="currentColor"><path d="M288 88C297 104 302 118 304 134C350 146 388 188 400 252C408 300 406 356 400 418L250 418C252 384 262 362 270 336C246 340 226 346 208 360C194 372 176 380 158 378C140 376 128 362 124 344C120 328 124 314 134 300C156 268 176 232 196 198C208 176 224 156 246 142C247 120 262 100 288 88Z"/></svg>`:`<svg aria-hidden="true" width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${e}" stroke-linecap="round" stroke-linejoin="round">${T[n]}</svg>`;
+const at=(a,v)=>` data-a="${a}"${v==null?'':` data-v="${esc(v)}"`}`;
+const bt=(txt,a,v,c='',{h=60,f=20,i='',st=''}={})=>`<button type="button" class="btn ${c}"${at(a,v)} style="min-height:${h}px;font-size:${f}px;${st}">${i?ic(i,f+3):''}<span>${txt}</span></button>`;
+const op=(txt,a,v,sel,h=57,f=21)=>`<button type="button" class="btn op" aria-pressed="${!!sel}"${at(a,v)} style="min-height:${h}px;font-size:${f}px">${ic('certo',f+2)}<span>${txt}</span></button>`;
+const h1=(t,f=31)=>`<h1 tabindex="-1" style="font-size:${f}px">${t}</h1>`;
+const h2=(t,f=26,m=0)=>`<h2 style="font-size:${f}px;margin-top:${m}px">${t}</h2>`;
+const p=(t,f=20,m=5)=>`<p style="font-size:${f}px;margin-top:${m}px">${t}</p>`;
+const linha=(a,b,c='',f=20,vs=23)=>`<div class="linha" style="font-size:${f}px"><span>${a}</span><b class="${c}" style="font-size:${vs}px">${b}</b></div>`;
+/* o número encolhe se for comprido (R$ 1.250.300,50), para nunca sair da tela */
+const heroi=(t,f,st='')=>{const k=Math.min(1,9.6/String(t).replace(/[.,\s\u00a0]/g,'').length+.02);return`<div class="heroi" style="font-size:min(${Math.round(f*k)}px,${(f*k*.255).toFixed(1)}vw);${st}">${t}</div>`};
+const pilha=(l,g=12,m=0)=>`<div class="pilha" style="gap:${g}px;margin-top:${m}px">${l.filter(Boolean).join('')}</div>`;
+const risco=(m='24px 0 17px')=>`<div style="height:3px;margin:${m};background:var(--marinho)"></div>`;
+const topo=k=>`<div class="topo"><button type="button" class="voltar" data-a="voltar">${ic('voltar',26)}<span>Voltar</span></button>${k?`<span>Passo ${k} de 5</span>`:''}</div>${k?`<div class="passos" role="img" aria-label="Passo ${k} de 5">${[1,2,3,4,5].map(i=>`<span class="${i<=k?'feito':''}"></span>`).join('')}</div>`:''}`;
+const nav=n=>`<nav aria-label="Telas principais">${[['Receber','nota','home'],['Cavalos','cavalo','cavalos'],['Anotar','lapis','anotar']].map(([t,i,k])=>`<button type="button"${k===n?' aria-current="page"':''}${at('ir',k)}>${ic(i,31,2.4)}<span>${t}</span></button>`).join('')}</nav>`;
+const tela=(corpo,n,aba)=>`<main${aba?' class="aba"':''}>${corpo}</main>${n?nav(n):''}`;
+const quadro=t=>`<span class="q ${t}">${t==='pago'?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">'+T.certo+'</svg>':t==='atraso'?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round">'+T.excl+'</svg>':''}</span>`;
+const campo=(id,rot,v,rs,m=22,mais_='')=>`<div style="margin-top:${m}px"><label class="rot" for="${id}">${rot}</label><div class="campo${rs?' rs':''}"><input id="${id}" data-i="${id}"${rs?' data-rs inputmode="decimal"':mais_||' autocapitalize="words"'} type="text" autocomplete="off" value="${esc(v)}"></div></div>`;
+const escolheDia=(id,rot,v,m=22)=>`<div style="margin-top:${m}px"><span class="rot">${rot}</span><div class="btn data dia"><span data-t="${id}">${v?porExtenso(v):'Escolher o dia'}</span>${ic('dia',26,2.4)}<input type="date" data-d="${id}" value="${v&&v.length===10?v:''}" aria-label="${rot}"></div></div>`;
+const nascimento=(k,f)=>`<h2 class="rot">Quando nasceu?</h2><div class="pilha" style="gap:10px">${op('Sei o dia',k+'.modo','dia',f.modo==='dia')}${op('Só sei o ano',k+'.modo','ano',f.modo==='ano')}${op('Não sei',k+'.modo','nao',f.modo==='nao')}</div>`
+  +(f.modo==='dia'?escolheDia(k+'.dia','Que dia?',f.dia,16):f.modo==='ano'?campo(k+'.ano','Que ano?',f.ano,0,16,' data-ano inputmode="numeric" maxlength="4"'):'');
+const erro='<p class="erro" role="alert"></p>';
+const rec=(t)=>`<p class="azulado" role="status" style="display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:20px;font-weight:700;line-height:1.25">${ic('certo',24,3.4)}<span>${t}</span></p>`;
+const aviso=()=>U.aviso?rec(U.aviso):'';
+const carimbo=(t,g)=>`<span class="carimbo${g?' enorme':''}"${g&&t.length>4?' style="padding:12px 26px;font-size:48px"':''}>${t}</span>`;
+const itemLista=(a,v,tit,subs,pe=62)=>`<li class="fio"><button type="button" class="limpo"${at(a,v)} style="display:flex;align-items:center;gap:10px;min-height:${pe}px;padding:9px 0"><span style="flex:1"><b style="display:block;font-size:21px;line-height:1.2">${tit}</b>${subs.filter(Boolean).map(s=>`<span style="display:block;line-height:1.3">${s}</span>`).join('')}</span>${ic('seta',22,3)}</button></li>`;
+
+/* ---------- onde estou e o que está sendo preenchido ---------- */
+let U={tela:'home'},H=[{u:U,y:0}],I=0,F={},feito=null,ULT='';
+const VENDA=()=>({animal:null,outro:'',outros:false,quem:'',mais:false,como:null,n:40,v:'',d1:'',temEnt:false,ent:'',temDif:false,dv:'',dd:'',total:''});
+const POTRO=()=>({mae:null,outra:'',sexo:null,quando:'hoje',dia:''}), COMPRA=()=>({nome:'',tipo:null,v:'',como:null,n:12}), JATENHO=()=>({nome:'',tipo:null,modo:null,dia:'',ano:'',cor:''});
+const FORMS=/^(confirma|nasceu|comprei|jatenho|corrigir|morreu|ligacao|vendi\d)$/;
+
+/* ---------- telas ---------- */
+const TELAS={
+home(){
+  if(S.api&&!S.em&&!linhas.length)return tela(h1(S.erro?'Não consegui abrir a planilha':'Buscando na planilha…',30)+p(S.erro?'Confira a internet e tente de novo.':'Na primeira vez, demora alguns segundos.',21,8)+(S.erro?pilha([bt('Tentar de novo','tentar',null,'azul',{h:64,f:22}),bt('Ver a ligação','ir','ligacao')],12,24):''),'home',1);
+  const tot=soma(PES.map(x=>x.total)),rece=soma(PES.map(x=>x.rec)),fal=soma(PES.map(x=>x.falta)),ate=PES.map(x=>x.ate||'').sort().pop(),m=doMes(MESHOJE),an=porAno(),at_=PES.filter(x=>x.nat),atraso=soma(at_.map(x=>x.atraso)),maior=Math.max(1,atraso,...an.map(a=>a.v));
+  const nt=m.gente.length,np=m.gente.filter(x=>x==='pago').length,nl=m.gente.filter(x=>x==='atraso').length;
+  const barra=(rot,v,a,k,c='')=>`<li><button type="button" class="limpo ${c}"${at(a,k)} style="padding:9px 0 12px"><span style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:23px;line-height:1.2"><b style="flex:1">${rot}</b><b>${R(v)}</b>${ic('seta',22,3)}</span><span class="barra" style="display:block;width:${larg(v,maior)};margin-top:7px${c?';background:var(--verm)':''}"></span></button></li>`;
+  return`<header>${linha('Já vendi',R(tot))}<div style="height:7px"></div>${linha('Já recebi',`<span style="color:var(--ceu)">${R(rece)}</span>`)}<div class="risca"></div>${h1('Falta receber',23)}
+${heroi(R(fal),54,'line-height:1.1')}${ate?`<p style="margin-top:3px;font-size:21px">até ${mesAno(ate)}</p>`:''}</header>`
+  +tela(aviso()+h2(m.nome,28)+(nt?p(`${np} de ${nt} já ${np===1?'pagou':'pagaram'}`,21,2)
+  +`<div role="img" aria-label="${np} pagos, ${nl} com atraso, ${nt-np-nl} por receber" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">${m.gente.map(quadro).join('')}</div>`:p(vendas.length?'Nenhuma parcela neste mês.':'Nenhuma venda anotada ainda.',21,2))
+  +(at_.length?`<button type="button" class="alerta"${at_.length===1?at('pessoa',at_[0].q):at('ir','devedores')}>${ic('alerta',32,2.4)}<span>${at_.length===1?`${esc(at_[0].nome)}: ${at_[0].tat}<br>${R(atraso)}`:`${at_.length} compradores com atraso: ${R(atraso)}`}</span></button>`:'')
+  +(nt?`<div style="margin-top:10px">${bt('Quem falta pagar','mes',MESHOJE,'azul',{h:62,f:22})}</div>`:'')
+  +(an.length||at_.length?h2('Ano por ano',28,34)+p('O que ainda vai entrar',20,2)
+  +`<ul style="margin-top:7px">${at_.length?barra('Atrasado',atraso,at_.length===1?'pessoa':'ir',at_.length===1?at_[0].q:'devedores','vermelho'):''}${an.map(a=>barra(a.a,a.v,'ano',a.a)).join('')}</ul>`
+  +`<div style="margin-top:15px">${bt('Quem me deve','ir','devedores')}</div>`:'')
+  +(S.api?`<button type="button" class="limpo"${at('ir','ligacao')} style="display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;margin-top:20px"><span data-t="estado"></span></button>`:`<div style="margin-top:15px">${bt('Ligar à planilha','ir','ligacao')}</div>`),'home').replace('<main>','<main style="padding-top:17px">');
+},
+mes(){
+  const m=doMes(U.ym),outro=U.ym===MESHOJE?mais(MESHOJE+'-01',1).slice(0,7):MESHOJE,no=MES[pd(outro+'-01')[1]-1];
+  const cartao=i=>`<li class="cartao${i.k==='atraso'?' atraso':''}"><b style="display:block;font-size:23px;line-height:1.2">${esc(i.nome)}</b><span style="display:block;margin-top:2px;line-height:1.3">${esc(i.an)}</span><span class="${i.k==='atraso'?'vermelho':''}" style="display:block;line-height:1.3;font-weight:${i.k==='atraso'||i.venc?700:400}">${i.quando}</span>${i.parte?`<button type="button" class="limpo azulado"${at('recebido',i.q)} style="display:flex;align-items:center;justify-content:space-between;min-height:54px;padding:0;font-size:20px;font-weight:700"><span>Já pagou ${R(i.parte)}</span>${ic('seta',22,3)}</button>`:''}
+<span style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px"><b style="font-size:24px;white-space:nowrap">${R(i.v)}</b>${bt('Recebi','recebi',i.k+'|'+i.q,'azul',{h:55,f:21,st:'width:44%;padding:9px 7px'})}</span></li>`;
+  return tela(topo()+aviso()+h1(m.nome,32)+`<div class="pilha" style="gap:4px;margin:8px 0 20px">${linha('Já entrou',R(m.entrou),'azulado')}${linha('Falta entrar',R(m.falta))}${m.atraso?linha('Atrasado',R(m.atraso),'vermelho'):''}</div>`
+  +(m.faltam.length?h2('Falta pagar',24)+`<ul class="pilha" style="gap:12px;margin-top:10px">${m.faltam.map(cartao).join('')}</ul>`:p(`<b>${m.pagaram.length?'Todo mundo já pagou.':'Nenhuma parcela neste mês.'}</b>`,23,0))
+  +(m.pagaram.length?h2('Já pagaram',24,31)+p('Errou? Toque no nome para desfazer.',18,3)+`<ul style="margin-top:4px">${m.pagaram.map(i=>{const tem=recibosDe(i.q,U.ym).length,d=`<span style="flex:1"><b style="display:block;font-size:21px;line-height:1.2">${esc(i.nome)}</b><span style="display:block;font-size:20px;line-height:1.3">${R(i.v)}</span></span>${carimbo('Pago')}`,e='display:flex;align-items:center;gap:12px;min-height:64px;padding:6px 0';return`<li class="fio">${tem?`<button type="button" class="limpo"${at('recebido',i.q)} style="${e}">${d}${ic('seta',22,3)}</button>`:`<div style="${e}">${d}</div>`}</li>`}).join('')}</ul>`:'')
+  +`<div style="margin-top:24px">${bt(U.ym===MESHOJE?'Ver '+no:'Voltar para '+no,'mes',outro)}</div>`,'home');
+},
+confirma(){
+  const i=achaItem(U),c=F.conf;
+  return tela(topo()+h1(esc(i.nome)+' pagou?',32)+p(esc(i.det),20,7)
+  +(c.outro?campo('conf.v','Quanto recebeu?',c.v,1,20):`<div style="margin-top:22px">${heroi(R(i.v),62)}</div>`)
+  +`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 26px;font-size:20px"><span data-t="conf.dia">${rotDia(c.dia)}</span><span class="btn dia" style="width:auto;min-height:54px;font-size:18px">Mudar o dia<input type="date" data-d="conf.dia" value="${c.dia}" max="${HOJE}" aria-label="Mudar o dia"></span></div>`
+  +erro+bt('Sim, recebi','simRecebi',null,'azul',{h:77,f:26,i:'certo'})
+  +pilha([bt(c.outro?`Foi ${R(i.v)} mesmo`:'Pagou outro valor','outroValor'),
+   `<span class="btn foto">${c.foto?`<img src="${c.foto}" alt="Foto escolhida" style="width:44px;height:44px;border-radius:8px;object-fit:cover;border:2px solid var(--marinho)">`:ic('foto',23)}<span>${c.lendo?'Preparando a foto…':c.foto?'Trocar a foto do Pix':'Guardar foto do Pix'}</span><input type="file" accept="image/*" data-foto aria-label="Guardar foto do Pix"></span>`],12,26));
+},
+recebido(){
+  const l=recibosDe(U.q,U.ym),g=PES.find(x=>x.q===U.q);
+  return tela(topo()+aviso()+h1(esc(g.nome)+' pagou',32)+`<ul class="pilha" style="gap:14px;margin-top:16px">${l.map(r=>`<li class="cartao">${heroi(R(r.valor),46)}<span style="display:block;margin-top:4px;font-size:20px;line-height:1.3">${r.antigo?'Antes do site':rotDia(r.dia)}</span><span style="display:block;margin-top:2px;line-height:1.3">${esc(detalhe(r.log))}</span>${r.antigo?`<span style="display:block;margin-top:8px;line-height:1.3">Veio dos contratos. Para mudar, só na planilha.</span>`:pilha([r.fotos.length?bt('Ver a foto do Pix','foto',r.fotos[0],'',{i:'foto'}):'',bt('Errei, desfazer','desfazRec',r.id)],10,14)}</li>`).join('')}</ul>`
+  +`<div style="margin-top:14px">${bt('Está certo, voltar','voltar',null,'azul',{h:64,f:22})}</div>`,'home');
+},
+pago(){
+  const f=oRecibo(U.id),ym=[MESHOJE,mais(MESHOJE+'-01',1).slice(0,7)].includes(U.ym)?U.ym:MESHOJE;
+  return tela(`<div style="display:flex;justify-content:center;padding:71px 0 49px">${carimbo('Pago',1)}</div>`+h1(`${esc(f.nome)}, ${R(f.valor)}`,30)+p('Está anotado'+(f.dia===HOJE?'.':`: ${rotDia(f.dia).toLowerCase()}.`)+(f.fotos.length?' A foto do Pix foi junto.':''),21,5)
+  +(U.resto>0?p(`<b>Ainda faltam ${R(U.resto)} desta vez.</b>`,21,5):'')
+  +risco()+p('Agora falta receber',21,0)+heroi(R(soma(PES.map(x=>x.falta))),48)
+  +pilha([bt('Quem falta pagar','mes',ym,'azul',{h:64,f:22}),bt('Errei, desfazer','desfazRec',f.id)],12,29),'home');
+},
+ano(){
+  const an=porAno(),y=an.findIndex(a=>a.a===U.ano),a=an[y],mx=Math.max(...a.m),k=a.m.indexOf(mx),maior=refs(x=>!pagaT(x.p)&&!atrasada(x.p)&&mesQueEntra(x.p)===iso(a.a,k+1,1).slice(0,7)).sort((r,s)=>aberto(s.p)-aberto(r.p))[0];
+  const nota=maior&&aberto(maior.p)>mx*.6&&a.m.filter(v=>v>0).length>2?`${cap(MES[k])} é o maior mês porque entram ${R(aberto(maior.p))} de ${esc(maior.v.nome)} de uma vez.`:'';
+  return tela(topo()+h1(a.a,46)+p('Vai entrar',21,3)+heroi(R(a.v),46)
+  +`<ul class="pilha" style="gap:14px;margin-top:19px">${a.m.map((v,i)=>v>0?`<li><span style="display:flex;justify-content:space-between;gap:10px;font-size:20px;line-height:1.2"><span>${cap(MES[i])}</span><b>${R(v)}</b></span><span class="barra" style="display:block;width:${larg(v,mx)};height:13px;margin-top:6px"></span></li>`:'').join('')}</ul>`
+  +(nota?p(nota,20,22):'')+`<div class="duas" style="margin-top:22px">${y>0?bt(an[y-1].a,'ano',an[y-1].a):''}${y<an.length-1?bt(an[y+1].a,'ano',an[y+1].a):''}</div>`,'home');
+},
+devedores(){
+  const ps=PES.filter(x=>x.falta>0).sort((a,b)=>b.atraso-a.atraso||b.falta-a.falta),leg=(c,t)=>`<span style="display:flex;align-items:center;gap:7px"><span style="width:24px;height:15px;border-radius:4px;background:var(--${c})"></span>${t}</span>`;
+  if(!ps.length)return tela(topo()+h1('Quem me deve')+p('Ninguém está devendo.',21,8),'home');
+  return tela(topo()+h1('Quem me deve')+p(plural(ps.length,'comprador','compradores'),20,3)+`<div style="display:flex;gap:19px;margin-top:12px">${leg('azul','Já pagou')}${leg('ocre','Falta')}</div>`
+  +`<ul style="margin-top:5px">${ps.map(d=>`<li class="fio"><button type="button" class="limpo"${at('pessoa',d.q)} style="padding:14px 0 15px"><span style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b style="font-size:21px;line-height:1.2">${esc(d.nome)}</b>${ic('seta',22,3)}</span><span style="display:block;margin-top:2px;font-size:20px;line-height:1.3">Falta <b>${R(d.falta)}</b></span><span style="display:block;line-height:1.3">até ${mesAno(d.ate)}</span>${d.atraso?`<b class="vermelho" style="display:block;margin-top:2px;line-height:1.3">Atrasado: ${R(d.atraso)}</b>`:''}<span style="display:flex;gap:3px;height:15px;margin-top:8px"><span style="width:${Math.round(d.rec/d.total*100)}%;border-radius:4px 0 0 4px;background:var(--azul)"></span><span style="flex:1;border-radius:0 4px 4px 0;background:var(--ocre)"></span></span></button></li>`).join('')}</ul>`,'home');
+},
+pessoa(){
+  const g=PES.find(x=>x.q===U.q),prazo=v=>{const l=v.parc.filter(x=>!x.ent),vs=l.map(x=>x.v),n=l.filter(pagaT).length;if(!vs.length)return v.ent?'Pagou tudo de uma vez':'Falta pagar de uma vez';return(v.ent?`Deu ${R(v.ent)} de entrada. `:'')+(vs.length===1&&!v.entrada?(n?'Pagou de uma vez':'Falta pagar de uma vez'):`Pagou ${n} de ${plural(vs.length,'parcela','parcelas')} de ${R(vs[0])}`+(new Set(vs).size<2?'':ult(vs)!==vs[0]?`, a última de ${R(ult(vs))}`:`, uma de ${R(Math.max(...vs))}`))};
+  return tela(topo()+h1(esc(g.nome),32)+(g.todo!==g.nome?p(esc(g.todo),18,3):'')+pilha([linha('Vendi por',R(g.total)),linha('Já recebi',R(g.rec),'azulado')],6,14)+`<div style="height:3px;margin:12px 0;background:var(--tinta)"></div>`
+  +(g.falta>0?`<p style="font-size:21px;font-weight:700">Falta receber</p>${heroi(R(g.falta),46)}${p('até '+mesAno(g.ate),21,3)}`:p('<b>Pagou tudo.</b>',23,0))
+  +(g.nat?`<div class="vermelho" style="display:flex;align-items:center;gap:10px;margin-top:14px;font-size:20px;font-weight:700;line-height:1.25">${ic('alerta',31,2.4)}<span>${g.tat}<br>Desde ${mesAno(g.desde)}: ${R(g.atraso)}</span></div>`:'')
+  +g.vs.map(v=>{const n=v.parc.filter(pagaT).length,l=v.parc.filter(atrasada).length;return h2(esc(nomeV(v)),23,29)+p(`Vendi em ${mesAno(v.em)} por ${R(totalV(v))}`,18,3)+p(prazo(v),18,2)+(v.parc.length>1?`<div class="dez" role="img" aria-label="${n} pagas, ${l} atrasadas, de ${v.parc.length}">${v.parc.map(x=>quadro(pagaT(x)?'pago':atrasada(x)?'atraso':x.p>0?'parte':'')).join('')}</div>`:'')}).join('')
+  +pilha([g.falta>0?bt('Recebi um pagamento','recebiDe',g.q,'azul',{h:64,f:21}):'',recibosDe(g.q).length?bt('Ver o que já pagou','pagamentos',g.q):''],12,24),'home');
+},
+cavalos(){
+  const gr=[['Potros',a=>ePotro(a)],['Éguas',a=>!ePotro(a)&&a.sexo==='f'],['Cavalos',a=>!ePotro(a)&&a.sexo!=='f']],nv=vendas.reduce((t,v)=>t+v.animais.length,0),nome=(a,b)=>a.nome.localeCompare(b.nome,'pt');
+  return tela(aviso()+h1('Meus cavalos')+p(animais.length?`${animais.length} no rancho`:'Nenhum cavalo anotado ainda.',21,4)+`<div class="duas" style="margin-top:17px">${bt('Nasceu','nasceu','cavalos','marinho',{h:64,i:'mais',st:'padding:9px 5px;gap:7px'})}${bt('Comprei','comprei','cavalos','marinho',{h:64,i:'mais',st:'padding:9px 5px;gap:7px'})}</div>`
+  +gr.map(([t,f],k)=>{const l=animais.filter(f).sort(k?nome:(a,b)=>(a.nasc<b.nasc?1:a.nasc>b.nasc?-1:nome(a,b)));return l.length?h2(t,26,31)+`<ul style="margin-top:4px">${l.map(a=>itemLista('ficha',a.id,esc(a.nome),[idade(a)])).join('')}</ul>`:''}).join('')
+  +pilha([nv?bt(nv===1?'Ver o que vendi':`Ver os ${nv} que vendi`,'ir','vendidos'):'',bt('Cadastrar um cavalo que já tenho','jatenho')],12,24),'cavalos',1);
+},
+vendidos(){
+  const l=[...vendas].sort((a,b)=>a.em<b.em?1:a.em>b.em?-1:0),n=vendas.reduce((t,v)=>t+v.animais.length,0);
+  return tela(topo()+h1('Já vendi')+p(plural(n,'animal','animais'),21,4)+`<ul style="margin-top:12px">${l.map(v=>itemLista('pessoa',v.chave,esc(nomeV(v)),[`${esc(v.nome)}, ${mesAno(v.em)}`,`<b>${R(totalV(v))}</b>`])).join('')}</ul>`,'cavalos');
+},
+ficha(){
+  const a=doAnimal(U.id),li=(r,v)=>v?`<div class="fio" style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 0;font-size:20px"><span>${r}</span><b style="text-align:right">${v}</b></div>`:'';
+  return tela(topo()+aviso()+h1(esc(a.nome))+p(idade(a),23,4)
+  +`<div style="margin-top:14px">${li('Mãe',esc(a.mae||'Não sei'))}${li('Pai',esc(a.pai||'Não sei'))}${li('Cor',esc(a.cor||'Não anotada'))}${li('Nasceu',!a.nasc?'Não sei':a.nasc.length<10?'em '+a.nasc:porExtenso(a.nasc))}${li('Comprei por',a.compra?R(a.compra):'')}</div>`
+  +pilha([bt('Vendi este animal','vendiEste',a.id,'marinho',{h:67,f:23}),bt('Corrigir a ficha','corrigir',a.id),bt('Morreu','ir2','morreu|'+a.id)],12,26),'cavalos');
+},
+corrigir(){
+  const e=F.ed;return tela(topo()+h1('Corrigir a ficha')+campo('ed.nome','Nome',e.nome)+campo('ed.mae','Mãe',e.mae)+campo('ed.pai','Pai',e.pai)+campo('ed.cor','Cor',e.cor)+nascimento('ed',e)+`<div style="margin-top:29px">${erro}${bt('Guardar','guardaFicha',null,'marinho',{h:74,f:26})}</div>`);
+},
+morreu(){
+  const a=doAnimal(U.id);return tela(topo()+h1(esc(a.nome)+' morreu?',32)+p('Se sim, sai da lista dos seus cavalos.',21,8)+pilha([bt('Sim, morreu','simMorreu',a.id,'marinho',{h:74,f:24}),bt('Não, voltar','voltar')],12,30));
+},
+anotar(){
+  const g=(t,s,i,a,v,c='')=>`<button type="button" class="grande ${c}"${at(a,v)}>${ic(i,46,2.2)}<span><b>${t}</b>${s}</span></button>`;
+  return tela(h1('O que você quer anotar?',30)+pilha([g('Recebi','Uma parcela','nota','mes',MESHOJE,'azul'),g('Vendi','Um animal','etiqueta','vendi'),g('Nasceu','Um potro','cavalo','nasceu','anotar'),g('Comprei','Um animal','carrinho','comprei','anotar')],14,22)+(notas().length?`<div style="margin-top:22px">${bt('Ver o que já anotei','ir','notas')}</div>`:''),'anotar',1);
+},
+notas(){
+  const l=notas().slice(0,40);
+  return tela(topo()+aviso()+h1('O que já anotei')+p(l.length?'Errou? Toque para desfazer.':'Nada anotado ainda.',20,4)+`<ul style="margin-top:10px">${l.map(n=>itemLista('nota',n.id,esc(n.tit),[esc(n.sub),rotDia(n.dia)],64)).join('')}</ul>`,'anotar');
+},
+nota(){
+  const n=notas().find(x=>x.id===U.id);
+  return tela(topo()+h1(esc(n.tit),30)+(n.tipo==='recebimento'?p(esc(n.sub),23,4):'')+p(rotDia(n.dia),21,6)+p(esc(n.det),20,4)+(n.avisos?p(`<b>${n.avisos}</b>`,20,16):'')
+  +`<div style="margin-top:26px">${erro}</div>`+pilha([n.fotos.length?bt('Ver a foto do Pix','foto',n.fotos[0],'',{i:'foto'}):'',bt('Errei, desfazer','desfazNota',n.id),bt('Está certo, voltar','voltar',null,'azul',{h:64,f:22})],12),'anotar');
+},
+foto(){return tela(topo()+h1('Foto do Pix')+`<div id="foto-lugar">${p('Abrindo…',21,8)}</div>`,'home')},
+nasceu(){
+  const f=F.po,m=animais.filter(a=>a.sexo==='f'&&!ePotro(a)).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
+  return tela(topo()+h1('Nasceu um potro')+`<h2 class="rot" style="margin-top:22px">Quem é a mãe?</h2><div class="duas">${m.map(a=>op(esc(a.nome),'po.mae',a.id,f.mae===a.id)).join('')}${op('Outra','po.mae','+',f.mae==='+')}${op('Não sei','po.mae','?',f.mae==='?')}</div>${f.mae==='+'?campo('po.outra','Nome da mãe',f.outra,0,16):''}`
+  +`<h2 class="rot">Macho ou fêmea?</h2><div class="duas">${op('Macho','po.sexo','m',f.sexo==='m',62)}${op('Fêmea','po.sexo','f',f.sexo==='f',62)}</div>`
+  +`<h2 class="rot">Quando nasceu?</h2><div class="duas">${op('Hoje','po.quando','hoje',f.quando==='hoje',62)}${op('Outro dia','po.quando','outro',f.quando==='outro',62)}</div>${f.quando==='outro'?escolheDia('po.dia','Que dia?',f.dia,16):''}`
+  +`<div style="margin-top:29px">${erro}${bt('Guardar','guardaPotro',null,'marinho',{h:74,f:26})}</div>`+p('Nome, pai e cor você põe depois, na ficha dele.',18,14));
+},
+comprei(){
+  const f=F.co;return tela(topo()+h1('Comprei um animal',30)+campo('co.nome','Nome do animal',f.nome,0,20)
+  +`<h2 class="rot">O que é?</h2><div class="duas">${['Égua','Cavalo','Potra','Potro'].map(t=>op(t,'co.tipo',t,f.tipo===t)).join('')}</div>`+campo('co.v','Quanto custou?',f.v,1,26)
+  +`<h2 class="rot">Como paguei?</h2><div class="pilha" style="gap:10px">${op('De uma vez','co.como','vista',f.como==='vista',60)}${op('Em parcelas','co.como','parc',f.como==='parc',60)}</div>${f.como==='parc'?`<h2 class="rot">Quantas parcelas?</h2>${conta('co',f.n)}`:''}`
+  +`<div style="margin-top:29px">${erro}${bt('Guardar','guardaCompra',null,'marinho',{h:74,f:26})}</div>`);
+},
+jatenho(){
+  const f=F.ca;return tela(topo()+aviso()+h1('Cavalo que já tenho',30)+campo('ca.nome','Nome do animal',f.nome,0,20)
+  +`<h2 class="rot">O que é?</h2><div class="duas">${['Égua','Cavalo','Potra','Potro'].map(t=>op(t,'ca.tipo',t,f.tipo===t)).join('')}</div>`+nascimento('ca',f)+campo('ca.cor','Cor (se quiser)',f.cor,0,26)
+  +`<div style="margin-top:29px">${erro}${bt('Guardar','guardaJatenho',null,'marinho',{h:74,f:26})}</div>`+p('Mãe e pai você põe depois, na ficha dele.',18,14));
+},
+vendi1(){
+  const f=F.ve,po=animais.filter(ePotro).sort((a,b)=>a.nasc<b.nasc?1:-1),ou=animais.filter(a=>!ePotro(a)).sort((a,b)=>a.nome.localeCompare(b.nome,'pt')),ab=f.outros||!po.length||(f.animal&&ou.some(a=>a.id===f.animal));
+  return tela(topo(1)+h1('Qual animal você vendeu?',30)+pilha([...po.map(a=>op(esc(a.nome),'ve.animal',a.id,f.animal===a.id,71,23)),ab?'':bt('Outro animal','ve.outros','1','',{st:'margin-top:12px'})],12,22)
+  +(ab?(ou.length?`<h2 class="rot">${po.length?'Outros animais':'Seus animais'}</h2><div class="duas">${ou.map(a=>op(esc(a.nome),'ve.animal',a.id,f.animal===a.id)).join('')}</div>`:'')+campo('ve.outro',animais.length?'Não está na lista? Escreva o nome':'Escreva o nome do animal',f.outro,0,animais.length?26:0):'')+`<div class="seguir">${erro}${bt('Continuar','ve1',null,'marinho',{h:71,f:24})}</div>`);
+},
+vendi2(){
+  const f=F.ve,todos=[];for(const v of[...vendas].sort((a,b)=>a.em<b.em?1:a.em>b.em?-1:0))if(!todos.some(x=>x.chave===v.chave))todos.push(v);const l=f.mais?todos:todos.slice(0,3);
+  return tela(topo(2)+h1('Para quem?')+campo('ve.quem','Escreva o nome',f.quem,0,19)+(l.length?`<h2 class="rot">Ou escolha quem já comprou</h2>`+pilha([...l.map(v=>op(esc(v.nome),'ve.quem',v.todo,chaveDe(f.quem)===v.chave)),f.mais||todos.length<4?'':bt('Mais nomes','ve.mais','1')],10):'')+`<div class="seguir">${erro}${bt('Continuar','ve2',null,'marinho',{h:71,f:24})}</div>`);
+},
+vendi3(){
+  const f=F.ve;return tela(topo(3)+h1('Como vai pagar?')+pilha([op('Em parcelas','ve.como','parc',f.como==='parc',111,26),op('Tudo de uma vez','ve.como','vista',f.como==='vista',111,26)],15,24)+`<div class="seguir">${erro}${bt('Continuar','ve3',null,'marinho',{h:71,f:24})}</div>`);
+},
+vendi4(){
+  const f=F.ve,cont=`${erro}${bt('Continuar','ve4',null,'marinho',{h:71,f:24})}`;
+  if(f.como==='vista')return tela(topo(4)+h1('Por quanto você vendeu?',30)+campo('ve.total','Valor da venda',f.total,1,22)+p('Entra como dinheiro já recebido hoje.',20,14)+`<div class="seguir">${cont}</div>`);
+  const ex=(b,l,t)=>`<div style="margin-top:22px;padding:16px;border:3px solid var(--fio);border-radius:18px">${b}<div style="margin-top:14px">${bt(t,l,'','',{h:54,f:19})}</div></div>`;
+  return tela(topo(4)+h1('Quantas parcelas?')+conta('ve',f.n,15)+`<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px">${[12,24,40,50].map(n=>`<button type="button" class="btn" aria-pressed="${f.n===n}"${at('ve.n',n)} style="min-height:55px;font-size:21px">${n}</button>`).join('')}</div>`
+  +campo('ve.v','De quanto cada uma?',f.v,1,26)+escolheDia('ve.d1','Quando vence a primeira?',f.d1)
+  +(f.temEnt?ex(campo('ve.ent','Quanto foi a entrada?',f.ent,1,0),'ve.temEnt','Tirar a entrada'):'')+(f.temDif?ex(campo('ve.dv','De quanto é essa parcela?',f.dv,1,0)+escolheDia('ve.dd','Quando ela vence?',f.dd,18),'ve.temDif','Tirar essa parcela'):'')
+  +pilha([f.temEnt?'':bt('Teve entrada','ve.temEnt','1','',{h:55,f:19,i:'mais'}),f.temDif?'':bt('Uma parcela diferente','ve.temDif','1','',{h:55,f:19,i:'mais'})],10,22)
+  +`<div style="margin-top:24px;padding:14px 0;border-top:3px solid var(--tinta)">${linha('Total','<span data-t="ve.tot"></span>','',21,32)}<p data-t="ve.fim" style="margin-top:2px;font-size:20px"></p></div><div style="margin-top:12px">${cont}</div>`);
+},
+vendi5(){
+  const f=F.ve,s=contaVenda(f),a=doAnimal(f.animal),nome=a?a.nome:proprio(f.outro),oque=`${artigo(a)}<b>${esc(nome)}</b> para <b>${esc(f.quem.trim())}</b>`,fr=(t,m=20)=>`<p style="margin-top:${m}px;font-size:24px;line-height:1.4">${t}</p>`;
+  return tela(topo(5)+h1('Está certo?',32)+(f.como==='vista'?fr(`Vendi ${oque} e recebi <b>tudo hoje</b>.`):
+   fr(`Vendi ${oque}, em <b>${plural(f.n,'parcela','parcelas')} de ${R(num(f.v))}</b>${s.dif?`, mais <b>uma de ${R(s.dif.v)}</b> em ${mesAno(s.dif.d)}`:''}${s.ent?`, com <b>${R(s.ent)} de entrada</b>`:''}.`)+fr(`A primeira vence em <b>${porExtenso(s.parc[0].d)}</b>${s.parc.length>1?` e a última em <b>${mesAno(ult(s.parc).d)}</b>`:''}.`,15))
+  +`<div style="margin:22px 0 26px;padding-top:16px;border-top:3px solid var(--tinta)">${p('Total da venda',21,0)}${heroi(R(s.total),48)}</div>`+bt('Sim, guardar','guardaVenda',null,'marinho',{h:77,f:26,i:'certo'})+`<div style="margin-top:12px">${bt('Não, corrigir','corrigeVenda')}</div>`);
+},
+feito(){
+  const f=feito;return tela(`<div style="display:flex;justify-content:center;padding:71px 0 49px">${carimbo(f.carimbo,1)}</div>`+h1(f.titulo,30)+(f.linha?p(f.linha,21,5):'')+(f.falta?risco()+p('Agora falta receber',21,0)+heroi(R(soma(PES.map(x=>x.falta))),48):'')+pilha([f.botao,bt('Errei, desfazer','desfazer')],12,29),f.aba);
+},
+ligacao(){
+  const n=pendentes(),est=!S.em&&!S.erro?'Ligando…':S.erro==='rede'?'Não consegui falar com a planilha.':S.erro?`A planilha respondeu: ${esc(S.erro)}.`:n?'Enviando…':'Ligado. Tudo guardado na planilha.';
+  const campos=campo('li.api','Endereço do script',F.li.api,0,24,' autocapitalize="off" spellcheck="false" inputmode="url"')+campo('li.token','Código',F.li.token,0,22,' autocapitalize="off" spellcheck="false"')+`<div style="margin-top:26px">${erro}${bt('Ligar','ligar',null,'azul',{h:71,f:24})}</div>`;
+  if(!S.api)return tela(topo()+h1('Ligar à planilha')+p('Cole o endereço do script (termina em /exec) e o código. Depois disso, tudo que for anotado fica guardado na planilha.',20,8)+campos);
+  return tela(topo()+h1('Planilha')+(S.erro?`<div class="erro" style="margin:14px 0 0">${ic('alerta',30,2.4)}<span>${est}</span></div>`:p(`<b>${est}</b>`,21,10))
+  +(n?p(`${plural(n,'anotação está guardada','anotações estão guardadas')} neste celular, esperando para enviar.`,20,8):'')
+  +(S.erro==='rede'?p('Se o celular está com internet, confira se o script foi publicado para "Qualquer pessoa" e se o endereço termina em /exec.',20,8):/c[oó]digo/.test(S.erro)?p('O código deste link não é o mesmo do script. Abra de novo o link certo ou troque o código aqui embaixo.',20,8):'')
+  +pilha([bt(S.erro?'Tentar de novo':'Atualizar agora','tentar',null,'azul',{h:64,f:22}),F.li.trocar?'':bt('Copiar o link para outro celular','copiar')],12,24)+`<p class="azulado" role="status" data-copiado style="margin-top:12px;font-weight:700"></p>`+p('Quem tem esse link vê e muda tudo. Mande só para quem vai usar.',18,6)
+  +(F.li.trocar?h2('Trocar a ligação',24,30)+campos:`<div style="margin-top:24px">${bt('Trocar a ligação','trocar')}</div>`));
+}};
+const conta=(k,n,m=0)=>`<div class="conta" style="margin-top:${m}px"><button type="button" aria-label="Uma a menos"${at(k+'.n',Math.max(1,n-1))}>${ic('menos',31,3)}</button><b aria-live="polite" style="font-size:46px;line-height:1.1">${n}</b><button type="button" aria-label="Uma a mais"${at(k+'.n',Math.min(240,n+1))}>${ic('mais',31,3)}</button></div>`;
+const achaItem=u=>doMes(u.ym).faltam.find(i=>i.q===u.q&&i.k===u.k);
+const pendentes=()=>new Set(S.pend.map(a=>base(a.id||a.registro.id))).size;
+function contaVenda(f){
+  if(f.como==='vista'){const t=num(f.total);return{total:t,ent:t,parc:[]}}
+  const v=num(f.v),ent=f.temEnt?num(f.ent):0,dv=f.temDif?num(f.dv):0,parc=[];
+  if(f.d1&&v>0)for(let k=0;k<f.n;k++)parc.push({d:mais(f.d1,k),v});
+  const dif=dv>0&&f.dd?{d:f.dd,v:dv}:null;if(dif)parc.push(dif);parc.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+  return{total:r2(f.n*v+ent+dv),ent,dif,parc};
+}
+
+/* ---------- navegação: cada tela é uma entrada no histórico, então o botão voltar do celular também funciona ---------- */
+const PAI={mes:()=>({tela:U.de||'home'}),confirma:()=>U.de||{tela:'mes',ym:U.ym},pago:()=>({tela:'mes',ym:MESHOJE}),recebido:()=>U.ym?{tela:'mes',ym:U.ym}:{tela:'pessoa',q:U.q},ano:()=>({tela:'home'}),devedores:()=>({tela:'home'}),pessoa:()=>U.de||{tela:'devedores'},vendidos:()=>({tela:'cavalos'}),ficha:()=>({tela:'cavalos'}),corrigir:()=>({tela:'ficha',id:U.id}),morreu:()=>({tela:'ficha',id:U.id}),
+ nasceu:()=>({tela:U.de||'cavalos'}),comprei:()=>({tela:U.de||'cavalos'}),jatenho:()=>({tela:'cavalos'}),notas:()=>({tela:'anotar'}),nota:()=>({tela:'notas'}),foto:()=>U.de,vendi1:()=>({tela:'anotar'}),vendi2:()=>U.ficha?{tela:'ficha',id:U.ficha}:{tela:'vendi1'},vendi3:()=>({tela:'vendi2',ficha:U.ficha}),vendi4:()=>({tela:'vendi3',ficha:U.ficha}),vendi5:()=>({tela:'vendi4',ficha:U.ficha})};
+function guarda(u){          // telas que deixaram de fazer sentido (já pago, animal que saiu, formulário já guardado, virada do mês)
+  if(!TELAS[u.tela])return{tela:'home'};
+  if(u.tela==='mes'&&![MESHOJE,mais(MESHOJE+'-01',1).slice(0,7)].includes(u.ym))return{...u,ym:MESHOJE};
+  if(u.tela==='confirma'&&(!F.conf||!achaItem(u)))return u.de&&u.de.tela==='pessoa'?u.de:{tela:'mes',ym:MESHOJE};
+  if(u.tela==='pago'&&!oRecibo(u.id))return{tela:'mes',ym:MESHOJE};
+  if(u.tela==='recebido'&&!recibosDe(u.q,u.ym).length)return u.ym?{tela:'mes',ym:u.ym}:{tela:'devedores'};
+  if(u.tela==='nota'&&!notas().some(n=>n.id===u.id))return{tela:'notas'};
+  if(u.tela==='feito'&&!feito)return{tela:'home'};
+  if(['ficha','corrigir','morreu'].includes(u.tela)&&!doAnimal(u.id))return{tela:'cavalos'};
+  if(u.tela==='corrigir'&&!F.ed)return{tela:'ficha',id:u.id};
+  if(u.tela==='pessoa'&&!PES.some(x=>x.q===u.q))return{tela:'devedores'};
+  if(u.tela==='ano'&&!porAno().some(a=>a.a===u.ano))return{tela:'home'};
+  if(/^vendi\d/.test(u.tela)&&!F.ve||u.tela==='nasceu'&&!F.po||u.tela==='comprei'&&!F.co||u.tela==='jatenho'&&!F.ca)return{tela:'anotar'};
+}
+const app=document.getElementById('tela'),FX=document.getElementById('faixa');
+function faixa(){
+  const n=pendentes();let t='',c='',v='ligacao';
+  if(!S.api){t='Modo de teste: nada fica guardado';v=''}
+  else if(S.cheio){t='A memória do celular encheu. Toque aqui.';c=' ruim'}
+  else if(S.erro&&S.erro!=='rede'){t='Problema com a planilha. Toque aqui.';c=' ruim'}
+  else if(S.erro){t=n?`Sem internet: ${plural(n,'anotação esperando','anotações esperando')}`:'Sem internet. Pode anotar normalmente.';v=''}
+  const h=!t?'':v?`<button type="button" class="faixa${c}"${at('ir',v)}>${t}</button>`:`<div class="faixa">${t}</div>`;if(FX.innerHTML!==h)FX.innerHTML=h;
+}
+function desenha(seMudou){
+  for(let k=0;k<4;k++){const g=guarda(U);if(!g)break;U=H[I].u=g}
+  if(U.tela==='ligacao'&&!F.li)F.li={api:S.api,token:S.token,trocar:false};
+  const foco=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset:{};
+  const ch=foco.a?`[data-a="${foco.a}"]${foco.v==null?'':`[data-v="${CSS.escape(foco.v)}"]`}`:'';
+  faixa();const h=TELAS[U.tela]();if(seMudou&&h===ULT)return vivo();ULT=h;app.innerHTML=h;vivo();if(U.tela==='foto')mostraFoto(U.id);
+  if(ch){const e=app.querySelector(ch);if(e)e.focus({preventScroll:true})}
+}
+function chega(y){desenha();scrollTo(0,y);const h=app.querySelector('h1');if(h)h.focus({preventScroll:true})}
+/* chegou resposta da planilha: atualiza a tela, menos quando a pessoa está preenchendo alguma coisa */
+function chegou(){monta();if(FORMS.test(U.tela)&&U.tela!=='ligacao'||U.tela==='ligacao'&&(!S.api||F.li&&F.li.trocar)&&app.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'){faixa();return}const y=scrollY;desenha(true);scrollTo(0,y)}
+function ir(u,troca){
+  H[I].y=scrollY;delete H[I].u.aviso;if(!troca){I++;H.length=I}
+  H[I]={u,y:0};U=u;history[troca?'replaceState':'pushState']({i:I},'');chega(0);
+}
+function volta(){
+  const alvo=PAI[U.tela]?PAI[U.tela]():{tela:'home'},ant=H[I-1]&&H[I-1].u,igual=ant&&['tela','ym','q','id','ano'].every(k=>k==='ym'&&!alvo.ym||ant[k]===alvo[k]);
+  if(igual)history.back();else ir(alvo);
+}
+
+/* ---------- fotos dos comprovantes ---------- */
+const lerImagem=file=>new Promise((ok,ruim)=>{const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{try{const k=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.72))}catch(e){ruim(e)}finally{URL.revokeObjectURL(url)}};
+  img.onerror=()=>{URL.revokeObjectURL(url);ruim(Error('imagem'))};img.src=url});
+const fotos=new Map();
+async function mostraFoto(id){
+  const r=linhas.find(x=>x.id===id),poe=h=>{const l=document.getElementById('foto-lugar');if(l&&U.tela==='foto'&&U.id===id)l.innerHTML=h},nao=t=>poe(p(t,21,8));if(!r)return nao('Não encontrei a foto.');
   let src=r.comprovante_dados||fotos.get(r.comprovante);
-  if(!src&&r.comprovante&&S.api){try{const res=await fetch(urlApi('&foto='+encodeURIComponent(r.comprovante)));const j=await res.json();
-      if(!j.ok)throw new Error(j.erro||'erro');src='data:'+j.mime+';base64,'+j.dados;fotos.set(r.comprovante,src)}
-    catch(e){msg.textContent=e instanceof TypeError?'Sem internet para abrir o comprovante agora.':'Não deu para abrir: '+(e.message||e);return}}
-  if(!src){msg.textContent='Comprovante não encontrado.';return}
-  img.src=src;img.hidden=false;msg.textContent=''}
-$('#foto-x').addEventListener('click',()=>{$('#foto').hidden=true});
-$('#foto').addEventListener('click',e=>{if(e.target.id==='foto')$('#foto').hidden=true});
-const temFoto=r=>!!(r.comprovante||r.comprovante_dados);
+  if(!src&&r.comprovante&&S.api)try{const j=await(await fetch(urlApi('&foto='+encodeURIComponent(r.comprovante)))).json();if(!j.ok)throw Error(j.erro);src='data:'+j.mime+';base64,'+j.dados;fotos.set(r.comprovante,src)}
+    catch(e){return nao(e instanceof TypeError?'Sem internet para abrir a foto agora.':'Não deu para abrir a foto.')}
+  if(/^data:image\//.test(src||''))poe(`<img class="foto-grande" src="${src}" alt="Comprovante do Pix">`);else nao('Não encontrei a foto.');
+}
 
-/* ---------- tela inicial ---------- */
-function frase(r){const a=r.animal_id?M.animais.get(r.animal_id):null,nm=a?nomeDe(a):(r.nome||'');
-  if(r.tipo==='animal'){const w=M.animais.get(r.id)||r;
-    if(r.origem==='nasceu')return['Nasceu: '+nomeDe(w),[dataBR(r.data),maeNome(w)?'mãe '+maeNome(w):'',paiNome(w)?'pai '+paiNome(w):''].filter(Boolean).join(' · ')];
-    if(r.origem==='comprou')return['Comprou: '+nomeDe(w)+(+r.valor?' · '+reais(cents(r.valor)):''),[dataBR(r.data),classe(w),idadeTxt(w)].join(' · ')];
-    return['Cadastro: '+nomeDe(w),[classe(w),idadeTxt(w),w.pelagem].filter(Boolean).join(' · ')]}
-  if(r.tipo==='venda'){const P=cronoDe(r);return['Vendeu '+nm+' · '+reais(cents(r.valor)),[dataBR(r.data),r.comprador,P.length?(+r.entrada?'entrada + ':'')+resumoParcelas(P):'à vista'].join(' · ')]}
-  if(r.tipo==='recebimento'){const v=M.vendas.find(x=>x.id===r.venda_id);return['Recebeu '+reais(cents(r.valor)),[dataBR(r.data),v?v.comprador:r.comprador,v?nomeVenda(v):r.nome,r.obs,temFoto(r)?'com comprovante':''].filter(Boolean).join(' · ')]}
-  if(r.tipo==='gasto')return['Gasto '+reais(cents(r.valor)),[dataBR(r.data),r.categoria,r.obs].filter(Boolean).join(' · ')];
-  if(r.tipo==='morte')return['Morreu: '+nm,[dataBR(r.data),r.obs].filter(Boolean).join(' · ')];
-  return[r.tipo,dataBR(r.data)]}
-const vista=()=>{const v=location.hash.slice(1);return VIEWS.includes(v)?v:'home'};
-function render(){M=modelo();const no=animaisNo();$('#tot').textContent=no.length;
-  const cl={'Éguas':0,'Cavalos':0,'Potros':0};for(const a of no){const c=classe(a);cl[c==='Égua'?'Éguas':c==='Cavalo'?'Cavalos':'Potros']++}
-  $('#plantel').innerHTML=Object.entries(cl).map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join('');
-  const ab=M.vendas.filter(v=>!v.quitada),aRec=soma(ab.map(v=>v.falta)),atr=soma(ab.map(v=>v.atrasado));
-  $('#dinheiro').innerHTML=`<span>A receber <b>${reais(aRec)}</b></span>${atr?`<span class="bad">Atrasado <b>${reais(atr)}</b></span>`:''}`;
-  const p=$('#pill'),n=S.pend.length;let cls='',txt='Tudo salvo';
-  if(!S.api){cls='demo';txt='Modo de teste'}else if(voo){cls='wait';txt='Enviando…'}
-  else if(n&&S.erro==='rede'){cls='wait';txt=n+' esperando internet'}else if(S.erro&&S.erro!=='rede'){cls='err';txt='Erro: '+S.erro}else if(n){cls='wait';txt=n+' para enviar'}
-  p.className='pill '+cls;p.querySelector('span').textContent=txt;$('#demoNota').hidden=!!S.api;
-  $('#avisos').innerHTML=ab.filter(v=>v.atrasado).sort((a,b)=>b.atrasado-a.atrasado).map(v=>`<button type="button" class="aviso" data-go="venda" data-id="${esc(v.id)}"><b>${esc(v.comprador)}</b>: ${v.nAtras} ${v.nAtras===1?'parcela atrasada':'parcelas atrasadas'} (${reais(v.atrasado)}) · ${esc(nomeVenda(v))}</button>`).join('');
-  const vis=M.regs.slice().sort((a,b)=>String(b.criado_em).localeCompare(String(a.criado_em))).slice(0,25);
-  $('#ultimos').innerHTML=vis.map(r=>{const[a,b]=frase(r);return `<li><div class="t"><b>${esc(a)}</b><span>${esc(b)}</span>${r._pend?'<span class="pend">esperando internet</span>':''}</div>${temFoto(r)?`<button type="button" class="vf" data-ver-foto="${esc(r.id)}">Ver</button>`:''}<button type="button" class="del" data-del="${esc(r.id)}">Apagar</button></li>`}).join('')||'<li><div class="t"><span>Nenhum registro ainda.</span></div></li>';
-  const v=vista();if(VIEWR[v])VIEWR[v]();if(v==='ajustes')statusCfg()}
-
-/* ---------- peças dos formulários ---------- */
-const chipsHTML=(f,ops,val,add,tog)=>ops.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return `<button type="button" class="chip" data-f="${f}" data-v="${esc(v)}"${tog?' data-toggle="1"':''} aria-pressed="${v===val}">${esc(t)}</button>`}).join('')
-  +(add?`<button type="button" class="chip add" data-f="${f}" data-add="${add}">+ novo</button>`:'');
-function grupo(F,f,ops,val,add,rot,tog){const ad=F.adding&&F.adding.campo===f;
-  return `<div class="q"><span class="lbl">${rot}</span><div class="chips">${chipsHTML(f,ops,val,ad?'':add,tog)}${ad?`<div class="novo"><input id="novo-in" placeholder="Escreva o nome" aria-label="Novo nome"><button type="button" data-novo-ok>OK</button></div>`:''}</div></div>`}
-function grupoAnimal(F,c,lista,rot,outro){const f=F.st,sel=f[c+'_id'],ab=!!(f.outro&&f.outro[c]);
-  return `<div class="q"><span class="lbl">${rot}</span><div class="chips">${lista.map(a=>`<button type="button" class="chip" data-f="${c}_id" data-v="${esc(a.id)}" data-toggle="1" aria-pressed="${a.id===sel}">${esc(nomeDe(a))}</button>`).join('')}<button type="button" class="chip add" data-outro="${c}" aria-pressed="${ab}">${outro}…</button>${ab?`<input data-k="${c}" value="${esc(f[c])}" placeholder="Escreva o nome" aria-label="${esc(rot)}">`:''}</div></div>`}
-const campo=(k,v,rot,extra='')=>`<div class="q"><label class="lbl" for="i-${k}">${rot}</label><input id="i-${k}" data-k="${k}" value="${esc(v)}" ${extra}></div>`;
-const dinheiroCampo=(k,v,rot)=>`<div class="q"><label class="lbl" for="i-${k}">${rot}</label><div class="money"><span>R$</span><input id="i-${k}" data-k="${k}" inputmode="decimal" value="${esc(v)}" placeholder="0,00"></div></div>`;
-const fotoCampo=(F,rot)=>`<div class="q"><span class="lbl">${rot}</span>${F.st.foto?`<div class="fotoprev"><img src="${esc(F.st.foto)}" alt="Comprovante anexado"><button type="button" class="del" data-tirar-foto>Tirar foto</button></div>`:`<label class="file">Anexar foto ou print<input type="file" accept="image/*" data-foto aria-label="${esc(rot)}"></label>`}</div>`;
-const stepper=(k,v,rot)=>`<div class="q"><span class="lbl">${rot}</span><div class="step"><button type="button" data-step="-1" data-campo="${k}" aria-label="Menos um">−</button><input data-k="${k}" inputmode="numeric" value="${esc(v)}" aria-label="${esc(rot)}"><button type="button" data-step="1" data-campo="${k}" aria-label="Mais um">+</button></div></div>`;
-
-const FORMS={
- nasceu:{novo(){this.st={mae_id:'',mae:'',pai_id:'',pai:'',sexo:'',nome:'',pelagem:'',data:hoje(),obs:'',outro:{}};this.adding=null},
-  render(){const f=this.st,L=listas(),no=animaisNo();
-   $('#b-nasceu').innerHTML=grupoAnimal(this,'mae',no.filter(a=>classe(a)==='Égua'),'Quem é a mãe?','Outra')
-    +`<div class="q"><span class="lbl">Macho ou fêmea?</span><div class="chips ev">${chipsHTML('sexo',[['Macho','Macho (potro)'],['Fêmea','Fêmea (potra)']],f.sexo)}</div></div>`
-    +grupoAnimal(this,'pai',no.filter(a=>a.sexo==='Macho'&&classe(a)==='Cavalo'),'Quem é o pai? (se souber)','Outro')
-    +campo('nome',f.nome,'Nome','placeholder="Pode deixar para depois"')+grupo(this,'pelagem',L.pelagem,f.pelagem,'pelagem','Pelagem (se quiser)',true)
-    +campo('data',f.data,'Quando nasceu?','type="date"')+campo('obs',f.obs,'Observação')},
-  salvar(){const f=this.st,mae=f.mae_id&&M.animais.get(f.mae_id),pai=f.pai_id&&M.animais.get(f.pai_id),mt=mae?nomeDe(mae):(f.outro.mae?f.mae.trim():'');
-   if(!mt)return erro('Quem é a mãe?');if(!f.sexo)return erro('Macho ou fêmea?');const d=f.data||hoje();
-   return R(reg({tipo:'animal',origem:'nasceu',sexo:f.sexo,nome:f.nome.trim(),mae:mt,mae_id:mae?mae.id:'',pai:pai?nomeDe(pai):(f.outro.pai?f.pai.trim():''),pai_id:pai?pai.id:'',pelagem:f.pelagem,nascimento:d,data:d,obs:f.obs.trim()}))},
-  ok(){return 'Salvo! '+animaisNo().length+' animais no rancho'}},
- vendi:{novo(id){this.st={animal_id:id&&M&&M.animais.get(id)?id:'',comprador:'',data:hoje(),modo:'',valor:'',entrada:'',parcelas:10,valor_parcela:'',primeiro:'',primeiroManual:false,dif:[],foto:null,obs:''};this.adding=null},
-  render(){const f=this.st,no=animaisNo().sort((a,b)=>(idadeM(a)??9999)-(idadeM(b)??9999)),comps=[...new Set(M.vendas.map(v=>v.comprador).filter(Boolean))].slice(-8);
-   let h=`<div class="q"><span class="lbl">Qual animal?</span><div class="chips">${no.map(a=>`<button type="button" class="chip" data-f="animal_id" data-v="${esc(a.id)}" aria-pressed="${a.id===f.animal_id}">${esc(nomeDe(a))}</button>`).join('')||'<p class="nota">Nenhum animal no rancho.</p>'}</div></div>`
-    +`<div class="q"><label class="lbl" for="i-comprador">Para quem?</label><input id="i-comprador" data-k="comprador" value="${esc(f.comprador)}" placeholder="Nome do comprador" autocomplete="off">${comps.length?`<div class="chips" style="margin-top:8px">${comps.map(c=>`<button type="button" class="chip" data-comprador="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}</div>`
-    +campo('data',f.data,'Quando vendeu?','type="date"')
-    +`<div class="q"><span class="lbl">Como vai pagar?</span><div class="chips ev">${chipsHTML('modo',[['vista','À vista'],['parcelado','Parcelado']],f.modo)}</div></div>`;
-   if(f.modo==='vista')h+=dinheiroCampo('valor',f.valor,'Valor');
-   if(f.modo==='parcelado')h+=dinheiroCampo('entrada',f.entrada,'Entrada (se teve)')+stepper('parcelas',f.parcelas,f.dif.length?'Quantas parcelas iguais?':'Quantas parcelas?')
-     +dinheiroCampo('valor_parcela',f.valor_parcela,'Valor de cada parcela')+campo('primeiro',f.primeiro,'Vencimento da 1ª parcela','type="date"')
-     +f.dif.map((k,i)=>`<div class="dif"><div class="difh"><b>Parcela diferente${f.dif.length>1?' '+(i+1):''}</b><button type="button" class="del" data-tirar-dif="${k}">Tirar</button></div>${dinheiroCampo('dv'+k,f['dv'+k]||'','Valor dessa parcela')}${campo('dd'+k,f['dd'+k]||'','Quando vence?','type="date"')}</div>`).join('')
-     +`<button type="button" class="mais" data-mais-dif>${f.dif.length?'+ Outra parcela diferente':'+ Parcela com valor diferente'}</button>`;
-   if(f.modo)h+=`<div class="info" id="v-total">${this.totalTxt()}</div>`+fotoCampo(this,f.modo==='vista'?'Comprovante do Pix (se tiver)':'Comprovante da entrada (se tiver)');
-   $('#b-vendi').innerHTML=h+campo('obs',f.obs,'Observação')},
-  totalTxt(){const f=this.st;if(f.modo==='vista'){const v=parseValor(f.valor);return v?'Total: <b>'+reais(cents(v))+'</b>':'Coloque o valor.'}
-   const n=parseInt(f.parcelas,10)||0,vp=parseValor(f.valor_parcela)||0,e=parseValor(f.entrada)||0;if(!n||!vp)return'Coloque o número de parcelas e o valor de cada uma.';
-   const P=this.plano(),dt=P.map(p=>p.d).filter(Boolean),faltaData=f.dif.some(k=>!f['dd'+k]);
-   return `Total: <b>${reais(cents(e)+soma(P.map(p=>p.c)))}</b> = ${e?'entrada de '+reais(cents(e))+' + ':''}${resumoParcelas(P)}${f.primeiro?`<br>${f.dif.length?P.length+' parcelas, de':'Parcelas de'} ${dataBR(dt[0])} a ${dataBR(dt[dt.length-1])}${faltaData?'<br>Falta dizer quando vence a parcela diferente.':''}`:''}`},
-  /* todas as parcelas em ordem de data: as iguais e as diferentes */
-  plano(){const f=this.st,n=parseInt(f.parcelas,10)||0,vp=parseValor(f.valor_parcela)||0,P=n&&vp?Array.from({length:n},(_,k)=>({d:f.primeiro?addMeses(f.primeiro,k):'',c:cents(vp)})):[];
-   for(const k of f.dif){const v=parseValor(f['dv'+k]);if(v>0)P.push({d:f['dd'+k]||'',c:cents(v)})}
-   return P.sort((a,b)=>(a.d||'9').localeCompare(b.d||'9'))},
-  maisDif(){const f=this.st,k=String((f.seq||0)+1);f.seq=+k;f.dif.push(k);return 'i-dv'+k},
-  tirarDif(k){const f=this.st;f.dif=f.dif.filter(x=>x!==k);delete f['dv'+k];delete f['dd'+k]},
-  mudou(k){if(k==='modo'&&!this.st.primeiroManual)this.st.primeiro=addMeses(this.st.data||hoje(),1)},
-  vivo(k){if(k==='primeiro')this.st.primeiroManual=true;
-   if(k==='data'&&!this.st.primeiroManual){this.st.primeiro=addMeses(this.st.data||hoje(),1);const i=$('#i-primeiro');if(i)i.value=this.st.primeiro}
-   const t=$('#v-total');if(t)t.innerHTML=this.totalTxt()},
-  salvar(){const f=this.st,a=M.animais.get(f.animal_id);if(!a)return erro('Escolha o animal');const comp=f.comprador.trim().replace(/\s+/g,' ');
-   if(!comp)return erro('Para quem vendeu?');if(!f.modo)return erro('À vista ou parcelado?');let total,ent=0,n=0,vp=0,P=[];
-   if(f.modo==='vista'){const v=parseValor(f.valor);if(!v)return erro('Coloque o valor');total=v;ent=v}
-   else{n=parseInt(f.parcelas,10);vp=parseValor(f.valor_parcela);const e=parseValor(f.entrada);
-    if(!(n>=1))return erro('Quantas parcelas?');if(!vp)return erro('Coloque o valor de cada parcela');if(Number.isNaN(e))return erro('Entrada inválida');
-    if(!f.primeiro)return erro('Coloque a data da 1ª parcela');
-    for(const k of f.dif){if(!(parseValor(f['dv'+k])>0))return erro('Coloque o valor da parcela diferente');if(!f['dd'+k])return erro('Quando vence a parcela diferente?')}
-    P=this.plano();ent=e||0;total=(cents(ent)+soma(P.map(p=>p.c)))/100}
-   /* com parcela diferente, a venda guarda o calendário completo na coluna cronograma (ver cronoDe) */
-   const dif=f.modo==='parcelado'&&f.dif.length>0,d=f.data||hoje(),venda=reg({tipo:'venda',animal_id:a.id,nome:nomeDe(a),comprador:comp,data:d,valor:total,entrada:ent||'',parcelas:P.length||'',valor_parcela:dif?'':vp||'',
-    primeiro_vencimento:P.length?P[0].d:'',cronograma:dif?P.map(p=>p.d+'='+p.c/100).join(';'):'',obs:f.obs.trim()});
-   const out=[venda];if(ent>0)out.push(reg({tipo:'recebimento',venda_id:venda.id,comprador:comp,nome:nomeDe(a),data:d,valor:ent,obs:f.modo==='vista'?'À vista':'Entrada',comprovante_dados:f.foto||''}));
-   return R(...out)},
-  ok(){return 'Venda salva'}},
- recebi:{novo(id){this.st={venda_id:'',valor:'',data:hoje(),foto:null,obs:''};this.adding=null;if(id)this.escolher(id)},
-  escolher(id){const v=M&&M.vendas.find(x=>x.id===id);if(!v)return;this.st.venda_id=id;const s=v.proxFalta||v.falta;this.st.valor=s?fmtNum(s/100):''},
-  mudou(k){if(k==='venda_id'){if(this.st.venda_id)this.escolher(this.st.venda_id);else this.st.valor=''}},
-  render(){const f=this.st,ab=M.vendas.filter(v=>!v.quitada||v.id===f.venda_id).sort((a,b)=>b.atrasado-a.atrasado),v=M.vendas.find(x=>x.id===f.venda_id);
-   let h=`<div class="q"><span class="lbl">De qual venda?</span><div class="chips">${ab.map(x=>`<button type="button" class="chip" data-f="venda_id" data-v="${esc(x.id)}" aria-pressed="${x.id===f.venda_id}">${esc(x.comprador)} · ${esc(nomeVenda(x))}</button>`).join('')||'<p class="nota">Nenhuma venda com parcela em aberto.</p>'}</div></div>`;
-   if(v)h+=`<div class="info">${v.parcelado?`Pagas: <b>${v.pagas} de ${v.n}</b> · falta <b>${reais(v.falta)}</b>${v.prox?`<br>Próxima: ${v.pagas+1}ª, vence ${dataBR(v.prox)}${v.prox<hoje()?' <b class="atrc">(atrasada)</b>':''}${v.adiantado?`<br>Dessa parcela já pagou ${reais(v.adiantado)}, falta <b>${reais(v.proxFalta)}</b>`:''}`:''}`:`Falta <b>${reais(v.falta)}</b>`}</div>`
-     +dinheiroCampo('valor',f.valor,'Quanto recebeu?')+campo('data',f.data,'Quando?','type="date"')+fotoCampo(this,'Comprovante do Pix (se tiver)')+campo('obs',f.obs,'Observação');
-   $('#b-recebi').innerHTML=h},
-  salvar(){const f=this.st,v=M.vendas.find(x=>x.id===f.venda_id);if(!v)return erro('Escolha a venda');const val=parseValor(f.valor);if(!val)return erro('Coloque o valor');
-   if(cents(val)>v.falta&&!this.confirmado){this.confirmado=true;$('#v-recebi [data-salvar]').textContent='Salvar mesmo assim';return erro(`Nessa venda falta só ${reais(v.falta)}. Confira ou toque de novo para salvar.`,4500)}
-   return R(reg({tipo:'recebimento',venda_id:v.id,comprador:v.comprador,nome:nomeVenda(v),valor:val,data:f.data||hoje(),comprovante_dados:f.foto||'',obs:f.obs.trim()}))},
-  ok(){return 'Recebimento salvo'}},
- gasto:{novo(){this.st={valor:'',categoria:'',data:hoje(),obs:''};this.adding=null},
-  render(){const f=this.st;$('#b-gasto').innerHTML=dinheiroCampo('valor',f.valor,'Quanto?')+grupo(this,'categoria',listas().gasto,f.categoria,'gasto','Com o quê?')
-   +campo('data',f.data,'Quando?','type="date"')+campo('obs',f.obs,'Observação','placeholder="Ex.: ferrageamento de 4 cavalos"')},
-  salvar(){const f=this.st,v=parseValor(f.valor);if(!v)return erro('Coloque o valor');if(!f.categoria)return erro('Escolha com o quê');
-   return R(reg({tipo:'gasto',valor:v,categoria:f.categoria,data:f.data||hoje(),obs:f.obs.trim()}))},
-  ok(){return 'Gasto salvo'}},
- cadastro:{novo(id){const a=id&&M&&M.animais.get(id);this.edit=a?id:'';this.adding=null;const n=a?String(a.nascimento||''):'';
-   this.st=a?{nome:a.nome||'',sexo:a.sexo||'',origem:a.origem||'ja_tinha',nasc_modo:/^\d{4}-/.test(n)?'data':/^\d{4}$/.test(n)?'ano':'nao',nasc_data:/^\d{4}-/.test(n)?n.slice(0,10):'',nasc_ano:/^\d{4}$/.test(n)?n:'',
-     valor:+a.valor?fmtNum(+a.valor):'',data:String(a.data||hoje()).slice(0,10),mae_id:a.mae_id||'',mae:a.mae_id?'':(a.mae||''),pai_id:a.pai_id||'',pai:a.pai_id?'':(a.pai||''),pelagem:a.pelagem||'',registro:a.registro||'',obs:a.obs||'',outro:{mae:!a.mae_id&&!!a.mae,pai:!a.pai_id&&!!a.pai}}
-    :{nome:'',sexo:'',origem:'ja_tinha',nasc_modo:'data',nasc_data:'',nasc_ano:'',valor:'',data:hoje(),mae_id:'',mae:'',pai_id:'',pai:'',pelagem:'',registro:'',obs:'',outro:{}}},
-  render(){const f=this.st,L=listas(),a=this.edit&&M.animais.get(this.edit),nasceu=a&&a.origem==='nasceu',no=animaisNo().filter(x=>x.id!==this.edit);
-   $('#t-cadastro').textContent=this.edit?'Editar ficha':'Cadastrar animal';
-   let h=campo('nome',f.nome,'Nome','placeholder="Nome do animal"')+`<div class="q"><span class="lbl">Macho ou fêmea?</span><div class="chips ev">${chipsHTML('sexo',['Macho','Fêmea'],f.sexo)}</div></div>`
-    +`<div class="q"><span class="lbl">Nascimento</span><div class="chips">${chipsHTML('nasc_modo',[['data','Sei a data'],['ano','Só o ano'],['nao','Não sei']],f.nasc_modo)}</div>`
-    +(f.nasc_modo==='data'?`<input data-k="nasc_data" type="date" value="${esc(f.nasc_data)}" aria-label="Data de nascimento" style="margin-top:8px">`:f.nasc_modo==='ano'?`<input data-k="nasc_ano" inputmode="numeric" maxlength="4" value="${esc(f.nasc_ano)}" placeholder="Ex.: 2015" aria-label="Ano de nascimento" style="margin-top:8px">`:'')+'</div>';
-   if(!nasceu){h+=`<div class="q"><span class="lbl">De onde veio?</span><div class="chips">${chipsHTML('origem',[['ja_tinha','Já era dele'],['comprou','Comprou']],f.origem)}</div></div>`;
-    if(f.origem==='comprou')h+=`<div class="row2">${dinheiroCampo('valor',f.valor,'Quanto pagou')}${campo('data',f.data,'Quando','type="date"')}</div>`}
-   h+=grupoAnimal(this,'mae',no.filter(x=>classe(x)==='Égua'),'Mãe (se souber)','Outra')+grupoAnimal(this,'pai',no.filter(x=>classe(x)==='Cavalo'),'Pai (se souber)','Outro')
-    +grupo(this,'pelagem',L.pelagem,f.pelagem,'pelagem','Pelagem (se quiser)',true)+campo('registro',f.registro,'Número de registro (se tiver)')+campo('obs',f.obs,'Observação');
-   $('#b-cadastro').innerHTML=h},
-  salvar(){const f=this.st,nome=f.nome.trim();if(!nome)return erro('Coloque o nome');if(!f.sexo)return erro('Macho ou fêmea?');let nasc='';
-   if(f.nasc_modo==='data'){nasc=f.nasc_data;if(!nasc)return erro('Coloque a data, ou escolha "Só o ano" ou "Não sei"')}
-   else if(f.nasc_modo==='ano'){nasc=String(f.nasc_ano).trim();if(!/^(19|20)\d\d$/.test(nasc))return erro('Ano inválido')}
-   const a=this.edit&&M.animais.get(this.edit),nasceu=a&&a.origem==='nasceu',mae=f.mae_id&&M.animais.get(f.mae_id),pai=f.pai_id&&M.animais.get(f.pai_id);
-   const campos={nome,sexo:f.sexo,nascimento:nasc,mae:mae?nomeDe(mae):(f.outro.mae?f.mae.trim():''),mae_id:mae?mae.id:'',pai:pai?nomeDe(pai):(f.outro.pai?f.pai.trim():''),pai_id:pai?pai.id:'',pelagem:f.pelagem,registro:f.registro.trim(),obs:f.obs.trim()};
-   if(!nasceu){let valor='';if(f.origem==='comprou'){const v=parseValor(f.valor);if(Number.isNaN(v))return erro('Valor inválido');valor=v??''}
-    campos.origem=f.origem;campos.valor=valor;campos.data=f.origem==='comprou'?(f.data||hoje()):(a?String(a.data).slice(0,10):hoje())}
-   if(this.edit)return[{acao:'editar',id:this.edit,campos}];return R(reg({tipo:'animal',...campos}))},
-  ok(){return this.edit?'Ficha atualizada':'Animal cadastrado'}},
- morte:{novo(id){this.aid=id||CTX.id;this.st={data:hoje(),obs:''};this.adding=null},
-  render(){const a=M.animais.get(this.aid);$('#b-morte').innerHTML=(a?`<p class="info">Animal: <b>${esc(nomeDe(a))}</b> · ${esc(classe(a))} · ${esc(idadeTxt(a))}</p>`:'')
-   +campo('data',this.st.data,'Quando?','type="date"')+campo('obs',this.st.obs,'Do que morreu? (se souber)')},
-  salvar(){const a=M.animais.get(this.aid);if(!a)return erro('Animal não encontrado');return R(reg({tipo:'morte',animal_id:a.id,nome:nomeDe(a),data:this.st.data||hoje(),obs:this.st.obs.trim()}))},
-  ok(){return 'Registrado'}}
+/* ---------- o que cada botão faz ---------- */
+function falta(msg){const e=app.querySelector('.erro');if(e){e.innerHTML=ic('alerta',28,2.4)+`<span>${msg}</span>`;e.scrollIntoView({block:'center'})}}
+function poe(cam,v){const[a,b]=cam.split('.');F[a][b]=v}
+function abreConf(q,k,ym,de){F.conf={dia:HOJE,outro:false,v:'',foto:null,lendo:false};ir({tela:'confirma',q,k,ym,de})}
+function nascDe(f){          // '' se não sabe; null se faltou preencher
+  if(!f.modo)return falta('Falta dizer quando nasceu, ou "Não sei".'),null;
+  if(f.modo==='dia')return f.dia||(falta('Falta escolher o dia em que nasceu.'),null);
+  if(f.modo==='ano')return/^(19|20)\d\d$/.test(f.ano)&&+f.ano<=pd(HOJE)[0]?f.ano:(falta('Escreva o ano com quatro números.'),null);
+  return'';
+}
+const acha=(nome,sexo)=>{const k=chaveDe(nome);return k?[...TODOS.values()].find(a=>chaveDe(a.nome)===k&&a.sexo===sexo):null};
+const daEspecie=t=>({sexo:/a$/.test(t)?'Fêmea':'Macho',categoria:t});
+const pronto=(o)=>{feito=o;ir({tela:'feito'},true)};
+const A={
+  voltar:volta, ir:t=>{if(t==='ligacao')F.li=null;ir({tela:t})}, ir2:v=>{const[t,id]=v.split('|');ir({tela:t,id})}, mes:ym=>ir({tela:'mes',ym,de:U.tela==='anotar'?'anotar':U.tela==='mes'?U.de:null},U.tela==='mes'), ano:a=>ir({tela:'ano',ano:+a},U.tela==='ano'),
+  pessoa:q=>ir({tela:'pessoa',q,de:{tela:U.tela}}), ficha:id=>ir({tela:'ficha',id}), nota:id=>ir({tela:'nota',id}), foto:id=>ir({tela:'foto',id,de:{...U}}),
+  recebi:v=>{const i=v.indexOf('|');abreConf(v.slice(i+1),v.slice(0,i),U.ym)},
+  recebiDe:q=>{const de={tela:'pessoa',q},m=doMes(MESHOJE).faltam.find(i=>i.q===q);if(m)return abreConf(q,m.k,MESHOJE,de);const d=refs(x=>x.v.chave===q&&!pagaT(x.p)).map(x=>x.p.d).sort()[0];if(d)abreConf(q,d,d.slice(0,7),de)},
+  outroValor:()=>{F.conf.outro=!F.conf.outro;desenha();const e=app.querySelector('[data-i="conf.v"]');if(e)e.focus()},
+  simRecebi:()=>{
+    const i=achaItem(U),c=F.conf,v=c.outro?num(c.v):i.v,g=PES.find(x=>x.q===i.q);if(c.lendo)return falta('Espere a foto ficar pronta.');
+    if(!(v>0))return falta('Escreva quanto você recebeu.');if(v>g.falta)return falta(`É mais do que falta: ${esc(g.nome)} só deve ${R(g.falta)}.`);if(c.dia>HOJE)return falta('Esse dia ainda não chegou.');
+    /* um registro por venda, dizendo em qual parcela o dinheiro entrou */
+    const log=reparte(i.q,i.rs,v),vs=[...new Set(log.map(l=>l.v))],id=novoId(),ym=U.ym;
+    registra(...vs.map((x,k)=>{const l=log.filter(y=>y.v===x);return reg({id:vs.length>1?`${id}~${k+1}`:id,tipo:'recebimento',data:c.dia,venda_id:x.id,comprador:x.todo,nome:nomeV(x),valor:soma(l.map(y=>y.k)),parcelas_pagas:l.map(y=>`${y.x.ent?'entrada':y.x.d}=${y.k}`).join(';'),...(k===0&&c.foto?{comprovante_dados:c.foto}:{})})}));
+    F.conf=null;ir({tela:'pago',id,ym,resto:r2(Math.max(0,i.v-v))},true);
+  },
+  recebido:q=>ir({tela:'recebido',q,ym:U.ym}), pagamentos:q=>ir({tela:'recebido',q}),
+  desfazRec:id=>{const r=oRecibo(id);if(!r)return;const u=U,t=`Desfeito: ${esc(r.nome)}, ${R(r.valor)}`;tira(id);ir(u.tela==='recebido'&&!u.ym&&recibosDe(u.q).length?{tela:'recebido',q:u.q,aviso:t}:{tela:'mes',ym:u.ym||MESHOJE,aviso:t},true)},
+  desfazNota:id=>{const n=notas().find(x=>x.id===id),e=tira(id);if(e)return falta(esc(e));ir({tela:'notas',aviso:'Desfeito: '+esc(n.tit)},true)},
+  desfazer:()=>{const f=feito,e=tira(f.id);if(e)return;feito=null;ir({tela:f.aba,aviso:'Desfeito.'},true)},
+  nasceu:de=>{F.po=POTRO();ir({tela:'nasceu',de})}, comprei:de=>{F.co=COMPRA();ir({tela:'comprei',de})}, jatenho:()=>{F.ca=JATENHO();ir({tela:'jatenho'},U.tela==='feito')}, vendi:()=>{F.ve=VENDA();ir({tela:'vendi1'})}, vendiEste:id=>{F.ve={...VENDA(),animal:id};ir({tela:'vendi2',ficha:id})},
+  guardaPotro:()=>{
+    const f=F.po,ou=proprio(f.outra);if(!f.mae||f.mae==='+'&&!ou)return falta('Falta dizer quem é a mãe.');if(!f.sexo)return falta('Falta dizer se é macho ou fêmea.');if(f.quando==='outro'&&!f.dia)return falta('Falta escolher o dia.');const d=f.quando==='hoje'?HOJE:f.dia;if(d>HOJE)return falta('Esse dia ainda não chegou.');
+    const m=f.mae==='+'?acha(ou,'f'):doAnimal(f.mae),r=reg({tipo:'animal',origem:'nasceu',sexo:f.sexo==='f'?'Fêmea':'Macho',categoria:f.sexo==='f'?'Potra':'Potro',nome:'',nascimento:d,data:d,mae:m?m.nome:f.mae==='+'?ou:'',mae_id:m?m.id:''});
+    F.po=null;registra(r);pronto({id:r.id,aba:'cavalos',carimbo:'Nasceu',titulo:esc(TODOS.get(r.id).nome),linha:'Já está na lista dos seus cavalos.',botao:bt('Pôr nome, pai e cor','corrigir',r.id,'marinho',{h:64,f:21})+bt('Ver meus cavalos','ir','cavalos')});
+  },
+  guardaCompra:()=>{
+    const f=F.co,v=num(f.v);if(!f.nome.trim())return falta('Falta o nome do animal.');if(!f.tipo)return falta('Falta dizer o que é.');if(!v)return falta('Falta dizer quanto custou.');if(!f.como)return falta('Falta dizer como você pagou.');
+    const r=reg({tipo:'animal',origem:'comprou',nome:proprio(f.nome),...daEspecie(f.tipo),valor:v,parcelas:f.como==='parc'?f.n:''});F.co=null;registra(r);
+    pronto({id:r.id,aba:'cavalos',carimbo:'Comprei',titulo:`${esc(r.nome)}, ${R(v)}`,linha:f.como==='vista'?'Pago de uma vez.':`Em ${plural(f.n,'parcela','parcelas')}.`,botao:bt('Ver meus cavalos','ir','cavalos','marinho',{h:64,f:22})});
+  },
+  guardaJatenho:()=>{
+    const f=F.ca;if(!f.nome.trim())return falta('Falta o nome do animal.');if(!f.tipo)return falta('Falta dizer o que é.');const n=nascDe(f);if(n===null)return;
+    const r=reg({tipo:'animal',origem:'ja_tinha',nome:proprio(f.nome),...daEspecie(f.tipo),nascimento:n,pelagem:cap(f.cor.trim())});F.ca=null;registra(r);
+    pronto({id:r.id,aba:'cavalos',carimbo:'Anotado',titulo:esc(r.nome),linha:'Já está na lista dos seus cavalos.',botao:bt('Cadastrar outro','jatenho',null,'marinho',{h:64,f:22})+bt('Ver meus cavalos','ir','cavalos')});
+  },
+  corrigir:id=>{const a=doAnimal(id);F.ed={nome:a.real,mae:a.mae,pai:a.pai,cor:a.cor,modo:!a.nasc?'nao':a.nasc.length<10?'ano':'dia',dia:a.nasc.length===10?a.nasc:'',ano:a.nasc.slice(0,4)};ir({tela:'corrigir',id})},
+  guardaFicha:()=>{
+    const a=doAnimal(U.id),e=F.ed,n=nascDe(e);if(n===null)return;if(!e.nome.trim()&&a.real)return falta('Falta o nome do animal.');
+    const liga=(t,sexo,k)=>{const nome=proprio(t),x=nome===a[k]&&a[k+'_id']?TODOS.get(a[k+'_id']):acha(nome,sexo);return{[k]:x?x.nome:nome,[k+'_id']:x&&x!==a?x.id:''}};
+    enfileirar([{acao:'editar',id:a.id,campos:{nome:proprio(e.nome),...liga(e.mae,'f','mae'),...liga(e.pai,'m','pai'),pelagem:cap(e.cor.trim()),nascimento:n}}]);F.ed=null;ir({tela:'ficha',id:a.id,aviso:'Ficha corrigida.'},true)},
+  simMorreu:id=>{const a=doAnimal(id),r=reg({tipo:'morte',animal_id:id,nome:a.nome});registra(r);pronto({id:r.id,aba:'cavalos',carimbo:'Anotado',titulo:esc(a.nome),linha:'Saiu da lista dos seus cavalos.',botao:bt('Ver meus cavalos','ir','cavalos','marinho',{h:64,f:22})})},
+  ve1:()=>{const f=F.ve;if(f.outro.trim()){const x=animais.find(a=>chaveDe(a.nome)===chaveDe(f.outro));f.animal=x?x.id:null}if(!f.animal&&!f.outro.trim())return falta('Escolha o animal que você vendeu.');ir({tela:'vendi2'})},
+  ve2:()=>{const f=F.ve,q=f.quem.trim();if(!q)return falta('Falta o nome de quem comprou.');const j=PES.find(x=>x.q===chaveDe(q))||PES.find(x=>chaveDe(x.nome)===chaveDe(q));f.quem=j?j.todo:proprio(q);ir({tela:'vendi3',ficha:U.ficha})},
+  ve3:()=>{if(!F.ve.como)return falta('Escolha um dos dois.');ir({tela:'vendi4',ficha:U.ficha})},
+  ve4:()=>{const f=F.ve;
+    if(f.como==='vista'){if(!num(f.total))return falta('Falta o valor da venda.')}
+    else{if(!num(f.v))return falta('Falta o valor de cada parcela.');if(!f.d1)return falta('Falta o dia da primeira parcela.');if(f.temEnt&&!num(f.ent))return falta('Falta o valor da entrada.');if(f.temDif&&!num(f.dv))return falta('Falta o valor da parcela diferente.');if(f.temDif&&!f.dd)return falta('Falta o dia da parcela diferente.')}
+    ir({tela:'vendi5',ficha:U.ficha})},
+  corrigeVenda:()=>ir({tela:'vendi1'}),
+  guardaVenda:()=>{
+    const f=F.ve,s=contaVenda(f),a=doAnimal(f.animal),nome=a?a.nome:proprio(f.outro),id=novoId();
+    const v=reg({id,tipo:'venda',animal_id:a?a.id:'',nome,comprador:f.quem,valor:s.total,entrada:s.ent||'',parcelas:s.parc.length||'',valor_parcela:s.dif||!s.parc.length?'':num(f.v),primeiro_vencimento:s.parc.length?s.parc[0].d:'',cronograma:s.dif?s.parc.map(x=>x.d+'='+x.v).join(';'):''});
+    F.ve=null;registra(v,...(s.ent?[reg({id:id+'~e',tipo:'recebimento',venda_id:id,comprador:f.quem,nome,valor:s.ent,parcelas_pagas:'entrada='+s.ent,obs:f.como==='vista'?'À vista':'Entrada'})]:[]));
+    pronto({id,aba:'home',carimbo:'Vendido',titulo:esc(cap(nome)),linha:`Para ${esc(f.quem)}, por ${R(s.total)}.`,falta:true,botao:bt('Ver esta venda','pessoa',chaveDe(f.quem),'azul',{h:64,f:22})});
+  },
+  ligar:()=>{
+    const a=F.li.api.trim(),t=F.li.token.trim();if(!SCRIPT.test(a))return falta('O endereço começa com https://script.google.com/macros/ e termina em /exec.');if(!t)return falta('Falta o código.');
+    liga(a,t);F.li=null;noLink();monta();desenha();scrollTo(0,0);sincroniza()},
+  trocar:()=>{F.li.trocar=true;desenha();const e=app.querySelector('[data-i="li.api"]');if(e)e.focus()},
+  tentar:()=>{S.erro='';desenha();sincroniza()},
+  copiar:async()=>{const l=location.origin+location.pathname+'#'+new URLSearchParams({api:S.api,token:S.token}),e=app.querySelector('[data-copiado]');
+    try{await navigator.clipboard.writeText(l);if(e)e.textContent='Link copiado. Agora é só colar na conversa.'}catch(_){if(e){e.style.wordBreak='break-all';e.textContent=l}}}
 };
-function erro(m,ms){toast(m,true,ms);return null}
-let tt;function toast(m,bad,ms){const t=$('#toast');t.textContent=m;t.className='on'+(bad?' bad':'');clearTimeout(tt);tt=setTimeout(()=>t.className=bad?'bad':'',ms||2600)}
-function desconfirma(F){if(F.confirmado){F.confirmado=false;const b=$('#v-'+F.nome+' [data-salvar]');if(b)b.textContent=F.rotulo}}
-function novaOpcao(F){const i=$('#novo-in'),v=(i&&i.value||'').trim().replace(/\s+/g,' '),{campo:c,lista}=F.adding;F.adding=null;
-  if(v){const L=listas()[lista],ex=L.find(x=>x.toLowerCase()===v.toLowerCase());if(!ex)enfileirar([{acao:'nova_opcao',lista,valor:v}]);F.st[c]=ex||v;F.mudou&&F.mudou(c)}
-  F.render()}
-for(const nome in FORMS){const sec=$('#v-'+nome),F=FORMS[nome];F.nome=nome;F.rotulo=sec.querySelector('[data-salvar]').textContent;
-  sec.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-    if(!b.hasAttribute('data-salvar'))desconfirma(F);
-    if(b.dataset.add){F.adding={campo:b.dataset.f,lista:b.dataset.add};F.render();const i=$('#novo-in');if(i)i.focus();return}
-    if(b.dataset.outro){const c=b.dataset.outro;F.st[c+'_id']='';F.st.outro[c]=!F.st.outro[c];if(!F.st.outro[c])F.st[c]='';F.render();const i=sec.querySelector(`input[data-k="${c}"]`);if(i)i.focus();return}
-    if(b.dataset.f&&b.dataset.v!==undefined){const k=b.dataset.f;F.st[k]=b.dataset.toggle&&F.st[k]===b.dataset.v?'':b.dataset.v;
-      if(k.endsWith('_id')&&F.st.outro){const c=k.slice(0,-3);F.st.outro[c]=false;F.st[c]=''}F.mudou&&F.mudou(k);F.render();return}
-    if(b.hasAttribute('data-novo-ok'))return novaOpcao(F);
-    if('maisDif' in b.dataset){const i=F.maisDif();F.render();const e=$('#'+i);if(e)e.focus();return}
-    if(b.dataset.tirarDif){F.tirarDif(b.dataset.tirarDif);F.render();return}
-    if(b.dataset.step){const c=b.dataset.campo;F.st[c]=Math.max(1,(parseInt(F.st[c],10)||0)+ +b.dataset.step);F.render();return}
-    if(b.hasAttribute('data-tirar-foto')){F.st.foto=null;F.render();return}
-    if(b.dataset.comprador!==undefined){F.st.comprador=b.dataset.comprador;F.render();return}
-    if(b.hasAttribute('data-salvar')){const acoes=F.salvar();if(!acoes)return;enfileirar(acoes);toast(F.ok());desconfirma(F);F.novo('');voltar()}});
-  sec.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;desconfirma(F);F.st[k]=e.target.value;F.vivo&&F.vivo(k)});
-  sec.addEventListener('change',async e=>{if(!e.target.matches('[data-foto]')||!e.target.files[0])return;toast('Preparando a foto…');
-    try{F.st.foto=await lerImagem(e.target.files[0]);F.render();toast('Comprovante anexado')}catch(err){erro('Não deu para ler essa imagem')}});
-  sec.addEventListener('keydown',e=>{if(e.target.id==='novo-in'&&e.key==='Enter'){e.preventDefault();novaOpcao(F)}});
-  F.novo('')}
+/* escolhas e campos dos formulários: "pasta.campo" */
+document.addEventListener('click',e=>{
+  const d=e.target.closest('input[type=date]');if(d){try{d.showPicker()}catch(_){}return}
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+  if(A[a])return A[a](v);
+  const[,c]=a.split('.');if(c==='n')poe(a,+v);else if(['temEnt','temDif','outros','mais'].includes(c))poe(a,!!v);else poe(a,v);
+  if(a==='ve.animal')F.ve.outro='';desenha();
+  const abre={'po.mae':v==='+'&&'po.outra','ca.modo':v==='ano'&&'ca.ano','ed.modo':v==='ano'&&'ed.ano'}[a],campo_=abre&&app.querySelector(`[data-i="${abre}"]`);if(campo_)campo_.focus();
+});
+function mascara(el){
+  const dir=el.value.length-el.selectionEnd;let s=el.value.replace(/[^\d,]/g,'');const k=s.indexOf(','),i=(k<0?s:s.slice(0,k)).replace(/^0+(?=\d)/,'').slice(0,9);
+  el.value=(k===0?'0':milhar(i))+(k<0?'':','+s.slice(k+1).replace(/,/g,'').slice(0,2));const q=Math.max(0,el.value.length-dir);el.setSelectionRange(q,q);
+}
+app.addEventListener('input',e=>{
+  const el=e.target,er=app.querySelector('.erro');if(er&&U.tela!=='ligacao')er.textContent='';if(el.dataset.d){poe(el.dataset.d,el.value||(el.dataset.d==='conf.dia'?HOJE:''));return vivo()}
+  if(!el.dataset.i)return;if('rs'in el.dataset)mascara(el);if('ano'in el.dataset)el.value=el.value.replace(/\D/g,'');poe(el.dataset.i,el.value);
+  const c=el.dataset.i;if(c==='ve.quem'||c==='ve.outro')app.querySelectorAll('.op').forEach(b=>b.setAttribute('aria-pressed',String(c==='ve.quem'&&chaveDe(b.dataset.v)===chaveDe(el.value))));vivo();
+});
+app.addEventListener('change',async e=>{
+  if(!('foto'in e.target.dataset)||!e.target.files[0]||!F.conf)return;const c=F.conf;c.lendo=true;const f=e.target.files[0];desenha();let ruim=false;
+  try{c.foto=await lerImagem(f)}catch(_){ruim=true}c.lendo=false;if(U.tela==='confirma'&&F.conf===c){desenha();if(ruim)falta('Não deu para ler essa foto. Tente outra.')}});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.i)e.target.blur()});
+/* textos que mudam enquanto a pessoa preenche, sem redesenhar a tela (redesenhar fecharia o teclado e o calendário) */
+function vivo(){
+  app.querySelectorAll('[data-t]').forEach(e=>{
+    const t=e.dataset.t,[a,b]=t.split('.');
+    if(t==='estado'){const n=pendentes();e.innerHTML=S.erro?(n?`${plural(n,'anotação esperando','anotações esperando')} internet`:'Sem internet agora'):n?'Enviando para a planilha…':`<span style="display:flex;align-items:center;gap:8px;font-weight:700">${ic('certo',22,3.2)}Tudo guardado na planilha</span>`}
+    else if(t==='conf.dia')e.textContent=rotDia(F.conf.dia);
+    else if(t==='ve.tot')e.textContent=R(contaVenda(F.ve).total);
+    else if(t==='ve.fim'){const q=contaVenda(F.ve).parc;e.textContent=q.length?`A última vence em ${mesAno(ult(q).d)}`:''}
+    else{const v=F[a][b];e.textContent=v?porExtenso(v):'Escolher o dia'}
+  });
+}
 
-/* ---------- telas de consulta ---------- */
-const itemAnimal=a=>`<li class="r"><button type="button" class="row" data-go="ficha" data-id="${esc(a.id)}"><span class="t"><b>${esc(nomeDe(a))}</b><span>${esc([classe(a),idadeTxt(a),a.pelagem,a.venda?'vendido para '+a.venda.comprador:a.morte?'morreu em '+dataBR(a.morte.data):''].filter(Boolean).join(' · '))}</span></span><span class="chev" aria-hidden="true">›</span></button></li>`;
-function itemVenda(v){const st=v.quitada?'quitada':'falta '+reais(v.falta);
-  return `<li class="r"><button type="button" class="row" data-go="venda" data-id="${esc(v.id)}"><span class="t"><b>${esc(v.comprador)}</b><span>${esc(nomeVenda(v))} · ${v.parcelado?`${v.pagas} de ${v.n} parcelas pagas`:'à vista'} · ${st}</span>${v.atrasado?`<span class="atr">${v.nAtras} ${v.nAtras===1?'parcela atrasada':'parcelas atrasadas'}: ${reais(v.atrasado)}</span>`:v.prox&&!v.quitada?`<span>próxima: ${dataBR(v.prox)} · ${reais(v.proxFalta)}${v.adiantado?` (de ${reais(v.proxC)})`:''}</span>`:''}</span><span class="chev" aria-hidden="true">›</span></button></li>`}
-const VIEWR={
- animais(){const todos=[...M.animais.values()],no=todos.filter(noRancho).sort(porClasse),fora=todos.filter(a=>!noRancho(a)).sort(porClasse);
-  const G=[['Éguas',a=>classe(a)==='Égua'],['Cavalos',a=>classe(a)==='Cavalo'],['Potros e potras',a=>/^Potr/.test(classe(a))]];
-  $('#l-animais').innerHTML=G.map(([t,f])=>{const l=no.filter(f);return l.length?`<h3 class="gt">${t} (${l.length})</h3><ul class="lista">${l.map(itemAnimal).join('')}</ul>`:''}).join('')||'<p class="nota">Nenhum animal no rancho ainda.</p>';
-  $('#l-fora').innerHTML=fora.length?`<details class="cat"><summary>Vendidos e mortos (${fora.length})</summary><ul class="lista">${fora.map(itemAnimal).join('')}</ul></details>`:''},
- ficha(){const a=M.animais.get(CTX.id);if(!a)return;const mae=a.mae_id&&M.animais.get(a.mae_id),pai=a.pai_id&&M.animais.get(a.pai_id),nasc=String(a.nascimento||'');
-  const kv=(k,v)=>v?`<div class="kv"><span>${k}</span><span>${v}</span></div>`:'',lk=(x,t)=>x?`<button type="button" class="lnk" data-go="ficha" data-id="${esc(x.id)}">${esc(nomeDe(x))}</button>`:esc(t||'');
-  const st=a.venda?`Vendido em ${dataBR(a.venda.data)} para ${esc(a.venda.comprador)} · <button type="button" class="lnk" data-go="venda" data-id="${esc(a.venda.id)}">ver venda</button>`:a.morte?`Morreu em ${dataBR(a.morte.data)}${a.morte.obs?' · '+esc(a.morte.obs):''}`:'No rancho';
-  const orig=a.origem==='nasceu'?'Nasceu no rancho':a.origem==='comprou'?'Comprado'+(+a.valor?' por '+reais(cents(a.valor)):'')+' em '+dataBR(a.data):'Já era dele';
-  const fil=a.filhos.slice().sort((x,y)=>String(y.nascimento).localeCompare(String(x.nascimento)));
-  $('#b-ficha').innerHTML=`<h2>${esc(nomeDe(a))}</h2><p class="sub" style="margin:0">${esc([classe(a),idadeTxt(a),a.pelagem].filter(Boolean).join(' · '))}</p><p class="status">${st}</p>
-   ${kv('Nascimento',nasc?(/^\d{4}$/.test(nasc)?'em '+nasc:dataBR(nasc)):'não informado')}${kv('Mãe',lk(mae,a.mae))}${kv('Pai',lk(pai,a.pai))}${kv('Registro',esc(a.registro))}${kv('Origem',orig)}${kv('Observação',esc(a.obs))}
-   ${fil.length?`<h3 class="gt">Filhos (${fil.length})</h3><ul class="lista">${fil.map(itemAnimal).join('')}</ul>`:''}
-   <div class="btns"><button type="button" class="btn lite" data-go="cadastro" data-id="${esc(a.id)}">Editar ficha</button>${noRancho(a)?`<button type="button" class="btn" data-go="vendi" data-id="${esc(a.id)}">Vender</button><button type="button" class="btn lite" data-go="morte" data-id="${esc(a.id)}">Registrar morte</button>`:''}
-   <button type="button" class="del" data-del="${esc(a.id)}" data-depois="voltar">Apagar cadastro</button></div>`},
- vendas(){const ab=M.vendas.filter(v=>!v.quitada).sort((a,b)=>b.atrasado-a.atrasado||String(a.prox).localeCompare(String(b.prox))),q=M.vendas.filter(v=>v.quitada).sort((a,b)=>String(b.data).localeCompare(String(a.data)));
-  const aRec=soma(ab.map(v=>v.falta)),atr=soma(ab.map(v=>v.atrasado));
-  $('#b-vendas').innerHTML=`<div class="hero">${reais(aRec)}</div><p class="sub" style="margin:0">a receber de ${ab.length} ${ab.length===1?'venda':'vendas'}${atr?` · <b style="color:var(--out)">${reais(atr)} atrasado</b>`:''}</p>
-   ${ab.length?`<h3 class="gt">Em aberto</h3><ul class="lista">${ab.map(itemVenda).join('')}</ul>`:'<p class="nota" style="margin-top:16px">Ninguém está devendo.</p>'}
-   ${q.length?`<details class="cat"><summary>Quitadas (${q.length})</summary><ul class="lista">${q.map(itemVenda).join('')}</ul></details>`:''}`},
- venda(){const v=M.vendas.find(x=>x.id===CTX.id);if(!v)return;const pp=v.pago-v.ent,hj=hoje(),linhas=[];
-  if(v.ent&&v.parcelado)linhas.push(`<div class="parc"><span>Ent.</span><span>${dataBR(v.data)} · <b>${reais(v.ent)}</b></span><span class="tag ${v.pago>=v.ent?'paga':'atrasada'}">${v.pago>=v.ent?'paga':'falta'}</span></div>`);
-  let acum=0;v.P.forEach((p,k)=>{const antes=acum;acum+=p.c;const s=pp>=acum?'paga':p.d<hj?'atrasada':'a vencer',parte=s!=='paga'&&pp>antes?pp-antes:0;
-   linhas.push(`<div class="parc"><span>${k+1}ª</span><span>${dataBR(p.d)} · <b>${reais(p.c-parte)}</b>${parte?`<small>já pagou ${reais(parte)} de ${reais(p.c)}</small>`:''}</span><span class="tag ${s}">${s}</span></div>`)});
-  const recs=v.recs.slice().sort((a,b)=>String(a.data).localeCompare(String(b.data)));
-  $('#b-venda').innerHTML=`<h2>${esc(v.comprador)}</h2><p class="sub" style="margin:0">${v.animal?`<button type="button" class="lnk" data-go="ficha" data-id="${esc(v.animal.id)}">${esc(nomeVenda(v))}</button>`:esc(nomeVenda(v))} · vendido em ${dataBR(v.data)}</p>
-   <div class="box"><div class="stat"><span>Total da venda<small>${v.parcelado?(v.ent?'entrada de '+reais(v.ent)+' + ':'')+resumoParcelas(v.P):'à vista'}</small></span><b>${reais(v.total)}</b></div>
-    <div class="stat"><span>Já recebeu</span><b>${reais(v.pago)}</b></div><div class="stat${v.atrasado?' bad':''}"><span>Falta${v.atrasado?`<small>${reais(v.atrasado)} atrasado</small>`:''}</span><b>${reais(v.falta)}</b></div></div>
-   ${linhas.length?`<h3 class="gt">Parcelas</h3>${linhas.join('')}`:''}
-   <h3 class="gt">Recebimentos (${recs.length})</h3><ul class="lista">${recs.map(r=>`<li><div class="t"><b>${reais(cents(r.valor))}</b><span>${esc([dataBR(r.data),r.obs].filter(Boolean).join(' · '))}</span></div>${temFoto(r)?`<button type="button" class="vf" data-ver-foto="${esc(r.id)}">Ver comprovante</button>`:''}<button type="button" class="del" data-del="${esc(r.id)}">Apagar</button></li>`).join('')||'<li><div class="t"><span>Nada recebido ainda.</span></div></li>'}</ul>
-   <div class="btns">${v.quitada?'':`<button type="button" class="btn in" data-go="recebi" data-id="${esc(v.id)}">Recebi uma parcela</button>`}<button type="button" class="del" data-del="${esc(v.id)}" data-depois="voltar">Apagar venda</button></div>`},
- resumo(){const anoHj=+hoje().slice(0,4),anos=[...new Set(M.regs.map(r=>+String(r.data).slice(0,4)).filter(n=>n>1900).concat(anoHj))].sort();
-  if(!anos.includes(RS.ano))RS.ano=anos.includes(anoHj)?anoHj:anos[anos.length-1];
-  const ano=RS.ano,ult=ano===anoHj?+hoje().slice(5,7)-1:ano<anoHj?11:-1,doAno=d=>String(d).slice(0,4)===String(ano),mesDe=d=>+String(d).slice(5,7)-1;
-  const animais=[...M.animais.values()],ent=a=>String(a.origem==='nasceu'&&/^\d{4}-/.test(String(a.nascimento))?a.nascimento:a.data).slice(0,10);
-  const sai=a=>a.venda?String(a.venda.data).slice(0,10):a.morte?String(a.morte.data).slice(0,10):'',prim=animais.map(ent).filter(Boolean).sort()[0];
-  const cont=[];for(let m=0;m<12;m++){const fim=fimDoMes(ano,m);cont.push(m>ult||!prim||fim<prim?null:animais.filter(a=>ent(a)<=fim&&(!sai(a)||sai(a)>fim)).length)}
-  const ms=cont.filter(v=>v!==null),media=ms.length?soma(ms)/ms.length:0,vend=M.vendas.filter(v=>doAno(v.data)),recs=M.recs.filter(r=>doAno(r.data)),gas=M.gastos.filter(g=>doAno(g.data));
-  const inM=Array(12).fill(0),outM=Array(12).fill(0);for(const r of recs)inM[mesDe(r.data)]+=cents(r.valor);for(const g of gas)outM[mesDe(g.data)]+=cents(g.valor);
-  const gOp=soma(gas.filter(g=>cont[mesDe(g.data)]!==null).map(g=>cents(g.valor))),custo=ms.length&&media>0?gOp/media/ms.length:null;
-  const nas=animais.filter(a=>a.origem==='nasceu'&&doAno(a.nascimento||a.data)),nm=nas.filter(a=>a.sexo==='Macho').length;
-  const ab=M.vendas.filter(v=>!v.quitada),aRec=soma(ab.map(v=>v.falta)),atr=soma(ab.map(v=>v.atrasado));
-  if(RS.mes===null||RS.mes>Math.max(ult,0))RS.mes=ult>=0?ult:11;const m=RS.mes,max=Math.max(...inM,...outM,1);
-  const rm=recs.filter(r=>mesDe(r.data)===m),pc={};for(const g of gas.filter(g=>mesDe(g.data)===m))pc[g.categoria||'Outro']=(pc[g.categoria||'Outro']||0)+cents(g.valor);
-  const cats=Object.entries(pc).sort((a,b)=>b[1]-a[1]),maxC=cats.length?cats[0][1]:1,atual=ult>=0&&cont[ult]!==null?cont[ult]:animaisNo().length;
-  const cab=n=>n+(n===1?' animal':' animais');
-  $('#r-anos').innerHTML=anos.length>1?anos.map(a=>`<button type="button" class="chip" data-ano="${a}" aria-pressed="${a===ano}">${a}</button>`).join(''):'';
-  $('#r-corpo').innerHTML=`<div class="box"><h3>Animais</h3><div class="hero">${atual} <span>no rancho${ano<anoHj?' no fim do ano':''}</span></div>
-    <p class="sub" style="margin:2px 0 0">Nasceram em ${ano}: ${nas.length}${nas.length?` (${nm} ${nm===1?'macho':'machos'}, ${nas.length-nm} ${nas.length-nm===1?'fêmea':'fêmeas'})`:''} · vendidos: ${vend.length}</p></div>
-   <div class="box"><h3>Dinheiro em ${ano}</h3>
-    <div class="stat"><span>Vendas feitas<small>valor total, mesmo parcelado · ${cab(vend.length)}</small></span><b>${reais(soma(vend.map(v=>cents(v.valor))))}</b></div>
-    <div class="stat"><span>Recebido<small>dinheiro que entrou de fato</small></span><b>${reais(soma(inM))}</b></div>
-    <div class="stat"><span>Gastos</span><b>${reais(soma(outM))}</b></div>
-    <div class="stat"><span>Custo por animal<small>${custo===null?'falta cadastrar os animais':`${reais(gOp)} de gastos ÷ ${String(Math.round(media*10)/10).replace('.',',')} animais em média ÷ ${ms.length} ${ms.length===1?'mês':'meses'}`}</small></span><b>${custo===null?'–':reais(custo)+'<small>por mês</small>'}</b></div></div>
-   <div class="box"><h3>A receber hoje</h3><div class="stat${atr?' bad':''}"><span>${ab.length} ${ab.length===1?'venda em aberto':'vendas em aberto'}${atr?`<small>${reais(atr)} atrasado</small>`:''}</span><b>${reais(aRec)}</b></div>
-    <button type="button" class="btn lite" style="width:100%;margin-top:6px" data-go="vendas">Ver quem deve</button></div>
-   <div class="box"><h3>Entrou e saiu por mês</h3><div class="leg"><span><i style="background:var(--in)"></i>Recebido</span><span><i style="background:var(--out)"></i>Gastos</span></div>
-    <div class="cols">${inM.map((v,i)=>`<button type="button" class="col" data-mes="${i}" aria-pressed="${i===m}" aria-label="${MESL[i]}: recebido ${reais(v)}, gastos ${reais(outM[i])}"><span class="tr"><i class="in" style="height:${(v/max*100).toFixed(1)}%"></i><i class="out" style="height:${(outM[i]/max*100).toFixed(1)}%"></i></span><span><span class="sm">${MES[i][0].toUpperCase()}</span><span class="lg">${MES[i]}</span></span></button>`).join('')}</div>
-    <p class="sub" style="margin:6px 0 0">Toque num mês para ver o detalhe.</p>
-    <h3 style="margin-top:16px">${MESL[m]}: entrou ${reais(inM[m])}, saiu ${reais(outM[m])}</h3>
-    ${rm.map(r=>`<div class="brow"><span>${esc([r.venda.comprador,nomeVenda(r.venda)].join(' · '))}</span><b style="color:var(--in)">${reais(cents(r.valor))}</b></div>`).join('')}
-    ${cats.map(([k,v])=>`<div class="brow"><span>${esc(k)}</span><b>${reais(v)}</b><div class="bar"><i style="width:${(v/maxC*100).toFixed(1)}%"></i></div></div>`).join('')}
-    ${!rm.length&&!cats.length?'<p class="sub">Nada anotado neste mês.</p>':''}</div>`}
-};
-$('#v-resumo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.ano){RS.ano=+b.dataset.ano;RS.mes=null;VIEWR.resumo()}else if(b.dataset.mes){RS.mes=+b.dataset.mes;VIEWR.resumo()}});
-
-/* ---------- apagar, ver foto ---------- */
-document.addEventListener('click',e=>{const f=e.target.closest('[data-ver-foto]');if(f)return verFoto(f.dataset.verFoto);
-  const b=e.target.closest('[data-del]');if(!b)return;
-  if(!b.classList.contains('sure')){b.classList.add('sure');b.dataset.txt=b.textContent;b.textContent='Confirmar';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent=b.dataset.txt}},3500);return}
-  const regs=efetivos(),acoes=[];
-  for(const id of b.dataset.del.split(',')){const r=regs.find(x=>x.id===id);if(!r)continue;
-    if(r.tipo==='animal'){const a=M.animais.get(id);if(a&&(a.venda||a.morte||a.filhos.length)){b.classList.remove('sure');b.textContent=b.dataset.txt;return erro('Esse animal tem venda, morte ou filhos registrados. Apague esses registros antes.',5000)}}
-    acoes.push({acao:'apagar',id});if(r.tipo==='venda')for(const x of regs)if(x.tipo==='recebimento'&&x.venda_id===id&&vivo(x))acoes.push({acao:'apagar',id:x.id})}
-  if(!acoes.length)return;enfileirar(acoes);toast('Apagado');if(b.dataset.depois==='voltar')voltar()});
-
-/* ---------- navegação ---------- */
-const VIEWS=['home','nasceu','vendi','recebi','gasto','cadastro','morte','animais','ficha','vendas','venda','resumo','ajustes'];
-function mostrar(){const v=vista();
-  if((v==='ficha'||v==='morte')&&!M.animais.get(CTX.id))return location.replace('#animais');
-  if(v==='venda'&&!M.vendas.find(x=>x.id===CTX.id))return location.replace('#vendas');
-  for(const x of VIEWS)$('#v-'+x).hidden=x!==v;$('#top').classList.toggle('compact',v!=='home');
-  for(const x in FORMS)if(x!==v)$('#b-'+x).innerHTML='';
-  if(FORMS[v])FORMS[v].render();if(VIEWR[v]){if(v==='resumo')RS.mes=null;VIEWR[v]()}
-  if(v==='ajustes'){$('#cf-api').value=S.api;$('#cf-token').value=S.token;$('#cf-demo').hidden=!!S.api;
-    statusCfg()}
-  window.scrollTo(0,0)}
-function ir(v,id){const top=pilhaNav[pilhaNav.length-1];if(top.v===v){top.id=id;CTX.id=id;mostrar();return}
-  pilhaNav.push({v,id});CTX.id=id;location.hash=v}
-function voltar(){if(pilhaNav.length>1)history.back();else location.hash=''}
-addEventListener('hashchange',()=>{const h=vista(),n=pilhaNav.length;
-  if(h==='home'){pilhaNav.length=1}else if(n>1&&pilhaNav[n-2].v===h&&pilhaNav[n-1].v!==h)pilhaNav.pop();else if(pilhaNav[n-1].v!==h)pilhaNav.push({v:h,id:''});
-  CTX.id=pilhaNav[pilhaNav.length-1].id;mostrar()});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const v=b.dataset.go,id=b.dataset.id||'';
-  if(v==='home')return voltar();if(FORMS[v]){FORMS[v].novo(id);desconfirma(FORMS[v])}ir(v,id)});
-$('#pill').addEventListener('click',()=>{if(!S.api)ir('ajustes','');else sync()});
-$('#cf-salvar').addEventListener('click',()=>{const a=$('#cf-api').value.trim(),t=$('#cf-token').value.trim();
-  if(a&&!/^https:\/\/script\.google\.com\/.*\/s\/[^/]+\/exec\b/.test(a))return erro('Use o endereço do App da Web: começa com https://script.google.com/macros/s/ e termina em /exec',6000);
-  if(a!==S.api){if(!S.api)S.pend=[];S.regs=[];S.listas=null}S.api=a;S.token=t;S.erro='';if(!a)semear();gravar();noLink();render();mostrar();sync()});
-$('#cf-demo').addEventListener('click',()=>{semear();gravar();render();toast('Dados de teste recomeçados')});
-
-/* ---------- dados de exemplo (só no modo de teste) ---------- */
-function statusCfg(){const n=S.pend.length,g=n?` ${n} ${n===1?'registro guardado':'registros guardados'} neste celular, esperando para enviar.`:'';
-  $('#cf-status').textContent=!S.api?'Sem planilha: modo de teste.':S.erro==='rede'?'Não consegui falar com a planilha. Se o celular está com internet, confira o endereço: precisa ser o do App da Web (começa com https://script.google.com/macros/s/ e termina em /exec), e o script precisa estar publicado para "Qualquer pessoa".'+g:S.erro?'Problema: '+S.erro+'.'+g:'Conectado à planilha.'+g}
-function semear(){S.regs=[];S.pend=[];S.listas=null;
-  const A=o=>{const r=reg({tipo:'animal',origem:'ja_tinha',data:'2026-01-05',criado_em:'2026-01-05T12:00:00.000Z',...o});S.regs.push(r);return r};
-  const filho=(m,p)=>({mae:m.nome,mae_id:m.id,pai:p.nome,pai_id:p.id});
-  const estrela=A({nome:'Estrela',sexo:'Fêmea',nascimento:'2014',pelagem:'Tordilho'}),morena=A({nome:'Morena',sexo:'Fêmea',nascimento:'2016-10-12',pelagem:'Castanho'});
-  const perola=A({nome:'Pérola',sexo:'Fêmea',nascimento:'2018',pelagem:'Alazão'}),joia=A({nome:'Jóia',sexo:'Fêmea',nascimento:'2019-09-03',pelagem:'Baio'});
-  const bonita=A({nome:'Bonita',sexo:'Fêmea',nascimento:'2015',pelagem:'Preto'}),trovao=A({nome:'Trovão',sexo:'Macho',nascimento:'2013',pelagem:'Tordilho',obs:'garanhão'});
-  A({nome:'Pingo',sexo:'Macho',nascimento:'2010',pelagem:'Alazão',obs:'cavalo de lida'});
-  const faisca=A({nome:'Faísca',sexo:'Fêmea',nascimento:'2024-10-20',pelagem:'Tordilho',...filho(estrela,trovao)});
-  const relampago=A({nome:'Relâmpago',sexo:'Macho',nascimento:'2024-11-15',pelagem:'Castanho',...filho(morena,trovao)});
-  const duque=A({nome:'Duque',sexo:'Macho',nascimento:'2025-09-10',pelagem:'Alazão',...filho(perola,trovao)});
-  const N=(d,o)=>A({origem:'nasceu',nascimento:d,data:d,criado_em:d+'T12:00:00.000Z',...o});
-  N('2026-09-14',{sexo:'Fêmea',pelagem:'Baio',...filho(joia,trovao)});N('2026-10-02',{nome:'Zorro',sexo:'Macho',pelagem:'Preto',...filho(bonita,trovao)});
-  const V=(o,recs)=>{const v=reg({tipo:'venda',criado_em:o.data+'T12:00:00.000Z',...o});S.regs.push(v);
-    for(const[d,val,obs]of recs)S.regs.push(reg({tipo:'recebimento',venda_id:v.id,comprador:o.comprador,nome:o.nome,data:d,valor:val,obs:obs||'',criado_em:d+'T12:00:00.000Z'}))};
-  V({animal_id:faisca.id,nome:'Faísca',comprador:'Carlos Henrique',data:'2026-03-10',valor:15000,entrada:3000,parcelas:10,valor_parcela:1200,primeiro_vencimento:'2026-04-10'},
-    [['2026-03-10',3000,'Entrada'],['2026-04-10',1200],['2026-05-12',1200],['2026-06-10',1200],['2026-07-11',1200],['2026-08-10',1200],['2026-09-15',1200]]);
-  V({animal_id:relampago.id,nome:'Relâmpago',comprador:'Haras Boa Vista',data:'2026-07-20',valor:9500,entrada:9500},[['2026-07-20',9500,'À vista']]);
-  V({animal_id:duque.id,nome:'Duque',comprador:'Marcos',data:'2026-08-05',valor:9600,parcelas:12,valor_parcela:800,primeiro_vencimento:'2026-09-05'},[['2026-09-05',800],['2026-10-06',800],['2026-11-05',800]]);
-  const G=(d,valor,categoria,obs='')=>S.regs.push(reg({tipo:'gasto',valor,categoria,obs,data:d,criado_em:d+'T12:00:00.000Z'}));
-  for(let m=1;m<=11;m++){const mm=pad2(m);G(`2026-${mm}-05`,900,'Ração');G(`2026-${mm}-25`,800,'Mão de obra');if(m%2)G(`2026-${mm}-20`,250,'Ferrador')}
-  G('2026-03-15',400,'Veterinário');G('2026-04-08',320,'Remédio/vacina');G('2026-10-08',320,'Remédio/vacina');G('2026-06-12',1200,'Doma','doma do Duque');G('2026-09-25',350,'Registro','registro dos potros')}
+/* ---------- dados inventados, só para o modo de teste: seguem a data do dia, para sempre parecerem atuais ---------- */
+function semear(){
+  const D=(k,d)=>{const m=mais(MESHOJE+'-01',-k),n=new Date(pd(m)[0],pd(m)[1],0).getDate();return m.slice(0,8)+String(Math.min(d,n)).padStart(2,'0')},quandoFoi=d=>d+'T12:00:00.000Z';S.regs=[];
+  [['Marcos','Lua Nova',18,10,36,260,0],['Tereza','Relâmpago',15,20,24,310,0],['Roberto','Canela',12,15,40,190,0],['Célia','Pé de Vento + Saci',9,28,30,420,0],['Antônio','Fêmea, nome a escolher',8,27,40,175,3],['Sérgio','Trigueiro',3,10,4,2000,0,6000],['Marcos','Macho, nome a escolher',2,30,12,480,0]].forEach(([q,n,k,d,x,v,atras,fim],i)=>{
+    const d1=D(k,d),ps=Array.from({length:x},(_,j)=>({d:mais(d1,j),v}));if(fim)ps.push({d:mais(d1,15),v:fim});const pagas=Math.max(0,ps.filter(y=>y.d<=HOJE).length-atras),id='ex-v'+i,pago=soma(ps.slice(0,pagas).map(y=>y.v));
+    S.regs.push({id,criado_em:quandoFoi(d1),data:d1,tipo:'venda',comprador:q,nome:n,valor:soma(ps.map(y=>y.v)),parcelas:ps.length,valor_parcela:fim?'':v,primeiro_vencimento:d1,cronograma:fim?ps.map(y=>y.d+'='+y.v).join(';'):''});
+    if(pago)S.regs.push({id:'ex-r'+i,criado_em:quandoFoi(HOJE),data:HOJE,tipo:'recebimento',venda_id:id,comprador:q,nome:n,valor:pago})});
+  const an=(id,nome,sexo,nasc,cor,mae)=>S.regs.push({id:'ex-a'+id,criado_em:quandoFoi(HOJE),data:HOJE,tipo:'animal',origem:mae?'nasceu':'ja_tinha',nome,sexo,nascimento:nasc,pelagem:cor,...(mae?{mae:mae[0],mae_id:'ex-a'+mae[1],pai:'Trovão',pai_id:'ex-a9'}:{})}),A_=k=>String(pd(HOJE)[0]-k);
+  an(3,'Bonita','Fêmea',A_(11),'Alazã');an(4,'Estrela','Fêmea',A_(12),'Castanha');an(5,'Jóia','Fêmea',A_(7),'Baia');an(6,'Morena','Fêmea',A_(10),'Zaina');an(7,'Pérola','Fêmea',A_(8),'Tordilha');an(8,'Pingo','Macho',A_(16),'Pampa');an(9,'Trovão','Macho',A_(13),'Alazão');
+  an(1,'','Fêmea',D(3,14),'Baia',['Jóia',5]);an(2,'Zorro','Macho',D(2,20),'Preto',['Morena',6]);
+}
 
 /* ---------- início ---------- */
+const SCRIPT=/^https:\/\/script\.google\.com\/(a\/)?.*\/exec$/;
+/* Trocar de endereço não apaga a fila: se o script for publicado de novo, o que faltava enviar vai para o endereço novo. */
+function liga(api,token){if(api!==S.api){if(!S.api)S.pend=[];S.regs=[];S.em=''}S.api=api;S.token=token;S.erro='';gravar()}
+/* No iPhone, o ícone da tela inicial abre numa memória separada da do Safari: o endereço e o código precisam continuar no link
+   para o ícone já abrir ligado. Nos outros celulares eles saem da barra depois de lidos. */
+const noLink=()=>{try{history.replaceState(history.state,'',location.pathname+(IOS&&S.api?'?'+new URLSearchParams({api:S.api,token:S.token}):''))}catch(e){}};
 ler();
-try{const q=new URLSearchParams(location.search),a=q.get('api'),t=q.get('token')||'';
-  if(a&&(a!==S.api||t!==S.token)&&!(IOS&&S.api&&S.link===location.search)){if(a!==S.api){if(!S.api)S.pend=[];S.regs=[];S.listas=null}S.api=a;S.token=t;S.link=location.search;gravar()}
-  if(a&&!IOS)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
-noLink();
-if(!S.api&&!S.regs.length){semear();gravar()}
-render();if(vista()!=='home'){pilhaNav.push({v:vista(),id:''})}mostrar();sync();
-addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
-}
+{const q=new URLSearchParams(location.hash.length>1?location.hash.slice(1):location.search),a=q.get('api'),t=q.get('token')||'';if(a&&SCRIPT.test(a)&&(a!==S.api||t!==S.token))liga(a,t)}
+history.scrollRestoration='manual';history.replaceState({i:0},'');noLink();
+if(!S.api)semear();
+monta();desenha();sincroniza();
+addEventListener('popstate',e=>{const i=e.state&&e.state.i;H[I].y=scrollY;if(H[i]){I=i;U=H[i].u}else{H=[{u:{tela:'home'},y:0}];I=0;U=H[0].u;history.replaceState({i:0},'')}chega(H[I].y)});
+addEventListener('hashchange',()=>{if(/api=/.test(location.hash))location.reload()});
+addEventListener('online',sincroniza);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(hoje()!==HOJE){if(!S.api)semear();chegou()}sincroniza()});
+setInterval(()=>{if(document.visibilityState==='visible'&&S.pend.length&&!voo)enviar()},45000);
 </script>
 </body>
 </html>
